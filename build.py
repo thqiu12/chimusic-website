@@ -45,7 +45,11 @@ QR_MAP = json.loads((ROOT / "qr/map.json").read_text(encoding="utf-8")) if (ROOT
 
 
 def qr_block(L, lang, slug):
-    name = QR_MAP.get("/music" + LANGS[lang][0] + "/" + (slug + "/" if slug else ""))
+    base = "/music" + LANGS[lang][0] + "/"
+    name = QR_MAP.get(base + (slug + "/" if slug else ""))
+    if not name and slug.startswith(("guide/", "stories/")):
+        # 还没单独建码的内页先用上一级（经验谈与指南列表页）的码，和主站的规则一致
+        name = QR_MAP.get(base + "stories/")
     if not name or not (ROOT / "static/qr" / name).exists():
         return ""
     return (f'<figure class="qr"><img src="{PREFIX}/static/qr/{name}" width="160" height="160" loading="lazy" '
