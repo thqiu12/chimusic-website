@@ -105,7 +105,8 @@ def url_for(lang, slug):
 def header(L, u, lang, slug, nav, solid):
     other = "ja" if lang == "zh" else "zh"
     links = "".join(
-        f'<a href="{u(s)}"{" aria-current=page" if s == slug else ""}>{name}</a>' for s, name in nav if s not in ("", "contact"))
+        f'<a href="{u(s)}"{" aria-current=page" if s == slug or (s == "stories" and slug.startswith(("stories/", "guide/"))) else ""}>{name}</a>'
+        for s, name in nav if s not in ("", "contact", "faq"))  # 常见问题只放页脚，给「指南」让出位置
     return f'''<header class="hd{" solid" if solid else ""}">
 <a class="logo" href="{u("")}" aria-label="{L("CHIMUSIC 知日音乐 首页", "CHIMUSIC 知日音楽 ホーム")}">{LOGO}<span>CHIMUSIC</span><small>{L("知日音乐", "知日音楽")}</small></a>
 <nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a><a class="cta" href="{u("contact")}{FORM_ANCHOR}">{L("免费咨询", "無料相談")}</a></nav>
@@ -175,7 +176,6 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <div class="ph"><div class="wrap"><p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
 
     foot_links = "".join(f'<a href="{u(s)}">{name}</a>' for s, name in nav if s)
-    foot_links += f'<a href="{u("stories")}">{L("经验谈与指南", "体験記とガイド")}</a>'
     return f'''<!doctype html>
 <html lang="{code}">
 <head>
@@ -222,7 +222,7 @@ def main():
     for lang in LANGS:
         L, u = make_helpers(lang)
         plist = pages.all_pages(L, u)
-        nav = [(s, n) for s, n, *_ in plist if n]  # 没有导航名的页面（经验谈、指南）不进导航
+        nav = [(s, n) for s, n, *_ in plist if n]  # 没有导航名的页面（经验谈、指南的内页）不进导航
         for slug, _name, en, title, desc, body in plist:
             html = render(lang, slug, nav, en, title, desc, body, css_v)
             d = OUT / LANGS[lang][0].strip("/") / slug
