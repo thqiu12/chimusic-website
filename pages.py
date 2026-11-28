@@ -412,6 +412,48 @@ def faq(L, u):
     return f'<section class="sec"><div class="wrap faq">{items}</div></section>'
 
 
+LEAD_ENDPOINT = ""  # 由 build.py 写入；为空时咨询页不显示表单
+
+
+def lead_form(L):
+    if not LEAD_ENDPOINT:
+        return ""
+    opts = [("音乐制作 / 作曲", "音楽制作／作曲"), ("爵士流行", "ジャズ・ポップス"), ("钢琴 / 打击乐", "ピアノ／打楽器"),
+            ("声乐 / 音乐剧", "声楽／ミュージカル"), ("音乐教育", "音楽教育"), ("艺术管理", "アートマネジメント"), ("还没想好", "まだ決めていない")]
+    interest = "".join(f'<option value="{zh}">{L(zh, ja)}</option>' for zh, ja in opts)
+    where = "".join(f'<option value="{zh}">{L(zh, ja)}</option>' for zh, ja in [("中国", "中国"), ("日本", "日本"), ("其他", "その他")])
+    return f'''
+<section class="sec tight" id="form"><div class="wrap">
+{_sh(L, "Message", "留下联系方式，老师联系你", "連絡先を残す")}
+<form class="lead" data-endpoint="{LEAD_ENDPOINT}" data-site="chimusic" data-lang="{L("zh", "ja")}" novalidate>
+<div class="row">
+<p><label for="lf-name">{L("称呼", "お名前")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-name" name="name" type="text" autocomplete="name" maxlength="40" required></p>
+<p><label for="lf-interest">{L("想学的方向", "希望する専攻")}</label><select id="lf-interest" name="interest">{interest}</select></p>
+</div>
+<div class="row">
+<p><label for="lf-wechat">{L("微信号", "WeChat ID")}</label><input id="lf-wechat" name="wechat" type="text" autocomplete="off" maxlength="40"></p>
+<p><label for="lf-phone">{L("手机号", "電話番号")}</label><input id="lf-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></p>
+</div>
+<p class="hint">{L("微信号和手机号至少填一个。", "WeChat IDと電話番号のどちらかをご記入ください。")}</p>
+<div class="row">
+<p><label for="lf-location">{L("目前所在地", "現在のお住まい")}</label><select id="lf-location" name="location">{where}</select></p>
+<p></p>
+</div>
+<p><label for="lf-message">{L("留言（选填）：目前的水平、目标院校等", "メッセージ（任意）：現在のレベル、志望校など")}</label><textarea id="lf-message" name="message" rows="4" maxlength="800"></textarea></p>
+<p class="hp" aria-hidden="true"><label for="lf-hp">Leave this empty</label><input id="lf-hp" name="hp" type="text" tabindex="-1" autocomplete="off"></p>
+<p class="consent"><input id="lf-consent" name="consent" type="checkbox" required><label for="lf-consent">{L("我同意：填写的信息只用于知日音乐和知日塾的老师与我联系、提供升学咨询，不会提供给无关的第三方。", "入力した情報は、知日音楽および知日塾の担当者からの連絡と進学相談のためにのみ利用され、関係のない第三者には提供されないことに同意します。")}</label></p>
+<p><button class="btn" type="submit">{L("提交", "送信する")}</button></p>
+<p class="status" role="status" aria-live="polite"
+ data-need-name="{L("请填写称呼。", "お名前をご記入ください。")}"
+ data-need-contact="{L("请填写微信号或手机号。", "WeChat IDまたは電話番号をご記入ください。")}"
+ data-need-consent="{L("请先勾选同意。", "同意にチェックを入れてください。")}"
+ data-sending="{L("正在提交…", "送信中…")}"
+ data-ok="{L("已收到，老师会尽快联系你。", "受け付けました。担当者よりご連絡いたします。")}"
+ data-fail="{L("没有提交成功，你的信息还没有发出去。请稍后再试，或直接拨打上面的电话、在微信公众号「知日音楽CHIMUSIC」留言。", "送信できませんでした。情報はまだ届いていません。しばらくしてからもう一度お試しいただくか、上記のお電話でご連絡ください。")}"></p>
+</form>
+</div></section>'''
+
+
 def contact(L, u):
     return f'''
 <section class="sec"><div class="wrap">
@@ -422,7 +464,7 @@ def contact(L, u):
 </div>
 <p class="lead mu" style="margin-top:32px">{L("告诉我们你的专业、目前的水平和目标院校，老师会先做一次免费的能力评估和升学规划。带上你的 demo 更好。", "専攻、現在のレベル、志望校をお知らせください。まず無料の実力診断と進学プランニングを行います。デモ音源があればぜひお持ちください。")}</p>
 </div></section>
-
+{lead_form(L)}
 <section class="sec panel"><div class="wrap">
 {_sh(L, "Access", "到校咨询", "来校でのご相談")}
 <div class="cards">

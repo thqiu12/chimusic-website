@@ -183,6 +183,25 @@ ul,ol{list-style:none}
 .map p{margin-top:6px}
 .map iframe{display:block;width:100%;height:320px;border:0;border-radius:10px;margin-top:8px;background:#222}
 
+/* lead form */
+.lead{max-width:760px}
+.lead .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 20px}
+.lead p{margin-top:18px}
+.lead label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.lead .req{font-weight:500;color:var(--or);margin-left:6px;font-size:12px}
+.lead input[type=text],.lead input[type=tel],.lead select,.lead textarea{width:100%;font:inherit;color:var(--tx);background:var(--panel);border:1px solid #6b665f;border-radius:10px;padding:12px 14px}
+.lead textarea{resize:vertical}
+.lead .hint{margin-top:8px;font-size:14px;color:var(--mu)}
+.lead .consent{display:flex;gap:10px;align-items:flex-start}
+.lead .consent input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--teal)}
+.lead .consent label{font-weight:400;margin:0;color:var(--mu)}
+.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead button{border:0;cursor:pointer;font:inherit;font-weight:900}
+.lead button[disabled]{opacity:.6;cursor:default}
+.status{min-height:1.75em;font-weight:700}
+.status.bad{color:#ff9a70}
+.status.done{font-size:20px;color:var(--teal);padding:24px 0}
+
 /* cta + footer */
 .cta-b{background:var(--teal);color:var(--ink)}
 .cta-b .wrap{padding-top:80px;padding-bottom:80px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}

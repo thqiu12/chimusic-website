@@ -24,6 +24,10 @@ OUT = ROOT / "_site"
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 PREFIX = os.environ.get("SITE_PREFIX", "").rstrip("/")
 NOINDEX = os.environ.get("NOINDEX") == "1"
+# 咨询表单提交到 CRM（chinichi_OS）的接口地址。为空时咨询页不显示表单。
+# 接口上线后把地址填到 DEFAULT_LEAD_ENDPOINT；临时覆盖用环境变量 LEAD_ENDPOINT。
+DEFAULT_LEAD_ENDPOINT = ""
+pages.LEAD_ENDPOINT = os.environ.get("LEAD_ENDPOINT", DEFAULT_LEAD_ENDPOINT)
 LANGS = {"zh": ("", "zh-CN"), "ja": ("/ja", "ja")}
 
 LOGO = ('<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" '
