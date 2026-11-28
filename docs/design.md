@@ -27,5 +27,7 @@
 
 ## 未定
 - 正式网址已定：https://www.chinichi.com/music/ （日文版 /music/ja/），见 `上线步骤.md`。等同事上传到主机。
-- 咨询表单：第一版只有电话和公众号，没有会发消息的表单。
+- 咨询表单（2026-11-28 上线）：咨询页的表单提交到 chinichi_OS 的 `POST https://chinichi-os.com/api/public/web-lead`，线索进资源公海，来源详情「知日音乐官网」。接口地址在 `build.py` 的 `DEFAULT_LEAD_ENDPOINT`，为空时不输出表单。表单会带上访客的浏览路径（咨询页 ← 上一页 | 入口页 | 来自哪个网站）。
+- 企业微信「联系我」二维码：每页一张，图片放 `static/qr/`，对应关系写在 `qr/map.json`，页面清单是 `qr/manifest.json`。二维码由 chinichi_OS 生成，运营号「知日塾大明白」接待。没有图片时页尾不显示二维码。
+- 缓存：`/music/web.config` 让网页不缓存、`/music/static` 缓存 30 天。
 - 图形 Logo：现在是按校区玻璃上的圆环画的近似版，拿到正式 Logo 文件后替换 build.py 里的 LOGO。

@@ -10,6 +10,33 @@ document.addEventListener("click", function (e) {
   b.replaceWith(f);
 });
 
+/* 记下访客是从哪里来的：进站前的网站、进站的第一页、点进咨询页之前看的那一页。
+   只存在这个浏览器标签页里（sessionStorage），提交表单时一并带上，方便知道哪些页面带来咨询。 */
+var CM = (function () {
+  var s = null;
+  try { s = window.sessionStorage; s.getItem("cm"); } catch (x) { s = null; }
+  var get = function (k) { try { return s ? s.getItem(k) || "" : ""; } catch (x) { return ""; } };
+  var set = function (k, v) { try { if (s) s.setItem(k, v); } catch (x) {} };
+  var here = location.pathname;
+  if (!get("cm_first")) {
+    set("cm_first", here);
+    var host = "";
+    try { host = document.referrer ? new URL(document.referrer).hostname : ""; } catch (x) {}
+    if (host && host !== location.hostname) set("cm_ref", host);
+  }
+  var last = get("cm_last");
+  if (last && last !== here) set("cm_prev", last);
+  set("cm_last", here);
+  return { first: get("cm_first"), ref: get("cm_ref"), prev: get("cm_prev"), here: here };
+})();
+function trail() {
+  var t = CM.here;
+  if (CM.prev) t += " \u2190 " + CM.prev;
+  if (CM.first && CM.first !== CM.here && CM.first !== CM.prev) t += " | \u5165\u53e3 " + CM.first;
+  if (CM.ref) t += " | \u6765\u81ea " + CM.ref;
+  return t.slice(0, 200);
+}
+
 /* 咨询表单：提交到 CRM。只有接口明确返回成功才显示「已收到」。 */
 (function () {
   var form = document.querySelector("form.lead");
@@ -29,7 +56,7 @@ document.addEventListener("click", function (e) {
     if (!wechat && !phone) { say("needContact", true); f.wechat.focus(); return; }
     if (!f.consent.checked) { say("needConsent", true); f.consent.focus(); return; }
     var body = {
-      site: form.dataset.site, lang: form.dataset.lang, page: location.pathname,
+      site: form.dataset.site, lang: form.dataset.lang, page: trail(),
       name: name, wechat: wechat, phone: phone, interest: f.interest.value, location: f.location.value,
       message: f.message.value.trim(), consent: true, hp: f.hp.value, ts: started
     };

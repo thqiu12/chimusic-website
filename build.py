@@ -28,6 +28,15 @@ NOINDEX = os.environ.get("NOINDEX") == "1"
 # 接口上线后把地址填到 DEFAULT_LEAD_ENDPOINT；临时覆盖用环境变量 LEAD_ENDPOINT。
 DEFAULT_LEAD_ENDPOINT = "https://chinichi-os.com/api/public/web-lead"
 pages.LEAD_ENDPOINT = os.environ.get("LEAD_ENDPOINT", DEFAULT_LEAD_ENDPOINT)
+FORM_ANCHOR = "#form" if pages.LEAD_ENDPOINT else ""
+
+
+def form_link(L, u, slug):
+    """页尾咨询区的「在线留言」按钮：有表单时才显示；咨询页本身不重复放。"""
+    if not pages.LEAD_ENDPOINT or slug == "contact":
+        return ""
+    return f'<a class="btn" href="{u("contact")}#form">{L("在线留言，老师联系你 →", "フォームで相談する →")}</a>'
+
 LANGS = {"zh": ("", "zh-CN"), "ja": ("/ja", "ja")}
 
 # 企业微信「联系我」二维码：qr/map.json 记录「线上页面路径 → static/qr/ 下的图片文件名」。
@@ -95,7 +104,7 @@ def header(L, u, lang, slug, nav, solid):
         f'<a href="{u(s)}"{" aria-current=page" if s == slug else ""}>{name}</a>' for s, name in nav if s not in ("", "contact"))
     return f'''<header class="hd{" solid" if solid else ""}">
 <a class="logo" href="{u("")}" aria-label="{L("CHIMUSIC 知日音乐 首页", "CHIMUSIC 知日音楽 ホーム")}">{LOGO}<span>CHIMUSIC</span><small>{L("知日音乐", "知日音楽")}</small></a>
-<nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a><a class="cta" href="{u("contact")}">{L("免费咨询", "無料相談")}</a></nav>
+<nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a><a class="cta" href="{u("contact")}{FORM_ANCHOR}">{L("免费咨询", "無料相談")}</a></nav>
 </header>'''
 
 
@@ -154,7 +163,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 {header(L, u, lang, slug, nav, False)}
 <div class="hero-in"><p class="d" lang="en">Beats<br>never chill.</p>
 <div class="hero-row"><h1>{L("流行音乐、音乐制作、作曲。面向留学生的日本音乐大学升学塾，在东京高田马场。", "ポップス、音楽制作、作曲。留学生のための音楽大学受験塾。東京・高田馬場。")}</h1>
-<a class="btn" href="{u("contact")}">{L("预约免费评估 →", "無料診断を予約 →")}</a></div></div>
+<a class="btn" href="{u("contact")}{FORM_ANCHOR}">{L("预约免费评估 →", "無料診断を予約 →")}</a></div></div>
 </section>'''
     else:
         h1 = title.split("｜")[0]
@@ -186,7 +195,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <section class="cta-b"><div class="wrap">
 <h2>{L("下一个 OFFER<br>属于你。", "次の合格は、<br>あなたの番。")}</h2>
 {qr_block(L, lang, slug)}
-<div class="tel"><a class="btn k2" href="tel:4000987929">{L("中国热线 400 0987 929", "中国 400 0987 929")}</a><a class="btn o" href="tel:+818043409963">{L("日本热线 080 4340 9963", "日本 080 4340 9963")}</a></div>
+<div class="tel">{form_link(L, u, slug)}<a class="btn k2" href="tel:4000987929">{L("中国热线 400 0987 929", "中国 400 0987 929")}</a><a class="btn o" href="tel:+818043409963">{L("日本热线 080 4340 9963", "日本 080 4340 9963")}</a></div>
 </div></section>
 <footer class="ft"><div class="wrap">
 <div><b>CHIMUSIC {L("知日音乐", "知日音楽")}</b><p>{L("知日塾（知日株式会社）旗下 · 面向留学生的音乐教育品牌", "知日塾（知日株式会社）運営・留学生のための音楽教育ブランド")}</p>
