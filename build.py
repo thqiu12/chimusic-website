@@ -175,6 +175,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <div class="ph"><div class="wrap"><p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
 
     foot_links = "".join(f'<a href="{u(s)}">{name}</a>' for s, name in nav if s)
+    foot_links += f'<a href="{u("stories")}">{L("经验谈与指南", "体験記とガイド")}</a>'
     return f'''<!doctype html>
 <html lang="{code}">
 <head>
