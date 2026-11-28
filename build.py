@@ -26,9 +26,23 @@ PREFIX = os.environ.get("SITE_PREFIX", "").rstrip("/")
 NOINDEX = os.environ.get("NOINDEX") == "1"
 # 咨询表单提交到 CRM（chinichi_OS）的接口地址。为空时咨询页不显示表单。
 # 接口上线后把地址填到 DEFAULT_LEAD_ENDPOINT；临时覆盖用环境变量 LEAD_ENDPOINT。
-DEFAULT_LEAD_ENDPOINT = ""
+DEFAULT_LEAD_ENDPOINT = "https://chinichi-os.com/api/public/web-lead"
 pages.LEAD_ENDPOINT = os.environ.get("LEAD_ENDPOINT", DEFAULT_LEAD_ENDPOINT)
 LANGS = {"zh": ("", "zh-CN"), "ja": ("/ja", "ja")}
+
+# 企业微信「联系我」二维码：qr/map.json 记录「线上页面路径 → static/qr/ 下的图片文件名」。
+# 每个页面一张码，扫码加好友后 CRM 能知道是从哪个页面来的。没有这个文件或没有对应页面时不显示二维码。
+QR_MAP = json.loads((ROOT / "qr/map.json").read_text(encoding="utf-8")) if (ROOT / "qr/map.json").exists() else {}
+
+
+def qr_block(L, lang, slug):
+    name = QR_MAP.get("/music" + LANGS[lang][0] + "/" + (slug + "/" if slug else ""))
+    if not name or not (ROOT / "static/qr" / name).exists():
+        return ""
+    return (f'<figure class="qr"><img src="{PREFIX}/static/qr/{name}" width="160" height="160" loading="lazy" '
+            f'alt="{L("知日音乐企业微信二维码", "知日音楽 WeChat（企業微信）QRコード")}">'
+            f'<figcaption>{L("微信扫码，直接问老师", "WeChatで相談（QRコード）")}</figcaption></figure>')
+
 
 LOGO = ('<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" '
         'stroke-width="14" stroke-dasharray="2.6 4.4" transform="rotate(-70 50 50)"/></svg>')
@@ -43,13 +57,19 @@ WEB_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
       <remove fileExtension=".webp" /><mimeMap fileExtension=".webp" mimeType="image/webp" />
       <remove fileExtension=".woff2" /><mimeMap fileExtension=".woff2" mimeType="font/woff2" />
       <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
-      <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="7.00:00:00" />
+      <!-- 网页不缓存（改版后马上能看到），静态文件在下面的 location 里设 30 天 -->
+      <clientCache cacheControlMode="DisableCache" />
     </staticContent>
     <!-- 用 File 方式才会保留 404 状态码；ExecuteURL 在这台主机上会变成 200 -->
     <httpErrors errorMode="Custom" existingResponse="Replace">
       <remove statusCode="404" subStatusCode="-1" /><error statusCode="404" path="404.html" responseMode="File" />
     </httpErrors>
   </system.webServer>
+  <location path="static">
+    <system.webServer>
+      <staticContent><clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="30.00:00:00" /></staticContent>
+    </system.webServer>
+  </location>
 </configuration>
 """
 
@@ -165,6 +185,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <main id="main">{body}</main>
 <section class="cta-b"><div class="wrap">
 <h2>{L("下一个 OFFER<br>属于你。", "次の合格は、<br>あなたの番。")}</h2>
+{qr_block(L, lang, slug)}
 <div class="tel"><a class="btn k2" href="tel:4000987929">{L("中国热线 400 0987 929", "中国 400 0987 929")}</a><a class="btn o" href="tel:+818043409963">{L("日本热线 080 4340 9963", "日本 080 4340 9963")}</a></div>
 </div></section>
 <footer class="ft"><div class="wrap">
