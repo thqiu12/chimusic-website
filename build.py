@@ -94,6 +94,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         "address": {"@type": "PostalAddress", "postalCode": "169-0075", "addressCountry": "JP", "addressRegion": "東京都",
                     "addressLocality": "新宿区", "streetAddress": "高田馬場2丁目13-12 進和ビル 1F-3F"},
         "telephone": ["+81-80-4340-9963", "400-0987-929"],
+        "hasMap": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B42%E4%B8%81%E7%9B%AE13-12",
     }
     if SITE_URL:
         ld["url"] = SITE_URL + url_for(lang, "")
