@@ -456,15 +456,17 @@ def lead_form(L):
 
 def contact(L, u):
     return f'''
-<section class="sec"><div class="wrap">
+<section class="sec tight"><div class="wrap">
+<p class="lead mu">{L("告诉我们你的专业、目前的水平和目标院校，老师会先做一次免费的能力评估和升学规划。带上你的 demo 更好。", "専攻、現在のレベル、志望校をお知らせください。まず無料の実力診断と進学プランニングを行います。デモ音源があればぜひお持ちください。")}</p>
+</div></section>
+{lead_form(L)}
+<section class="sec tight"><div class="wrap">
 <div class="cards">
 <div class="card"><p class="k">CHINA</p><h2 class="ct"><a href="tel:4000987929">400 0987 929</a></h2><p>{L("中国统一咨询热线", "中国からのお問い合わせ")}</p></div>
 <div class="card"><p class="k">JAPAN</p><h2 class="ct"><a href="tel:+818043409963">080 4340 9963</a></h2><p>{L("日本统一咨询热线", "日本国内のお問い合わせ")}</p></div>
 <div class="card"><p class="k">WECHAT</p><h2 class="ct">{L("知日音楽CHIMUSIC", "知日音楽CHIMUSIC")}</h2><p>{L("微信公众号，搜索名称关注后留言咨询。", "WeChat公式アカウント。アカウント名で検索してフォローのうえ、メッセージでお問い合わせください。")}</p></div>
 </div>
-<p class="lead mu" style="margin-top:32px">{L("告诉我们你的专业、目前的水平和目标院校，老师会先做一次免费的能力评估和升学规划。带上你的 demo 更好。", "専攻、現在のレベル、志望校をお知らせください。まず無料の実力診断と進学プランニングを行います。デモ音源があればぜひお持ちください。")}</p>
 </div></section>
-{lead_form(L)}
 <section class="sec panel"><div class="wrap">
 {_sh(L, "Access", "到校咨询", "来校でのご相談")}
 <div class="cards">
