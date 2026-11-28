@@ -208,6 +208,9 @@ ul,ol{list-style:none}
 .cta-b h2{font-size:clamp(38px,6.2vw,92px);font-weight:900;line-height:1.02}
 .cta-b .tel{display:flex;flex-direction:column;gap:12px;text-align:center}
 .cta-b a:hover{color:var(--tx)}
+.qr{text-align:center}
+.qr img{width:160px;height:160px;background:#fff;padding:8px;border-radius:12px}
+.qr figcaption{margin-top:8px;font-weight:900;font-size:14px}
 .cta-b .btn.o:hover{color:var(--ink);background:var(--tx);border-color:var(--tx)}
 .ft{padding:56px 0 40px;font-size:14px;color:var(--mu)}
 .ft .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
