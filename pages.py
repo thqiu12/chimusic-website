@@ -82,6 +82,27 @@ VOICES = [
     ("日本考的视唱练耳和国内那套不太一样，还好赴日前就报了知日，少走很多弯路。",
      "日本のソルフェージュ試験は中国とは違います。来日前から知日で準備していたので、遠回りせずに済みました。",
      "白同学 · 东京音乐大学 媒体音乐 学部", "白さん・東京音楽大学 ミュージック・メディア（学部）"),
+    # 下面三条来自小红书官方号 2026-11-11 发布的合格塾生感谢信截图，原帖没有写姓名和院校，这里也不写。
+    ("日语、乐典、和声，包括专业课，完全都是从零开始。从什么都不会的小白到今天拿到结果，真的超级激动。",
+     "日本語も楽典も和声も、専門科目も、すべてゼロからのスタートでした。何もできなかった自分が今日この結果を手にできて、本当にうれしいです。",
+     "2026 年合格塾生", "2026年の合格者"),
+    ("这次备考让我深刻体会到，准备日本音乐大学的考试，真的不能只靠自己摸索。找到专业、靠谱的私塾和认真负责的老师，可以少走很多弯路，整个备考过程也安心不少。",
+     "今回の受験で、日本の音楽大学の入試は自分ひとりの手探りでは難しいと実感しました。専門性があり信頼できる塾と、責任を持って教えてくれる先生に出会えたことで、遠回りをせず、安心して準備を進められました。",
+     "2026 年合格塾生", "2026年の合格者"),
+    ("不止专业课，老师专门开了面试指导和出愿流程课，从材料整理、步骤填报到细节核对，一步一步手把手带着我完成。",
+     "専門のレッスンだけでなく、面接指導や出願手続きの授業もありました。書類の整理から入力の手順、細かな確認まで、一つひとつ丁寧に付き添ってもらいました。",
+     "2026 年合格塾生", "2026年の合格者"),
+]
+
+# 2024 年度合格院校。来源：公众号和小红书官方号《83枚！合格率95%！知日音乐2024年度合格实绩》（统计截止 2024-03-26，为主要院校，合计不等于 83）。
+SCHOOLS_2024 = [
+    ("昭和音乐大学", "昭和音楽大学", 30),
+    ("洗足学园音乐大学", "洗足学園音楽大学", 22),
+    ("武藏野音乐大学", "武蔵野音楽大学", 15),
+    ("东京音乐大学", "東京音楽大学", 4),
+    ("东京艺术大学", "東京藝術大学", 2),
+    ("桐朋学园大学", "桐朋学園大学", 1),
+    ("名古屋艺术大学", "名古屋芸術大学", 1),
 ]
 
 
@@ -175,9 +196,9 @@ def charts(L):
         f'<li><i>{i:02d}</i><span>{L(zh, ja)}</span><span>{n}</span></li>' for i, (zh, ja, n) in enumerate(SCHOOLS_TOTAL, 1)) + "</ol>"
 
 
-def voices(L):
+def voices(L, n=None):
     return '<div class="voices">' + "".join(
-        f'<figure><blockquote>{L(qz, qj)}</blockquote><figcaption>{L(cz, cj)}</figcaption></figure>' for qz, qj, cz, cj in VOICES) + "</div>"
+        f'<figure><blockquote>{L(qz, qj)}</blockquote><figcaption>{L(cz, cj)}</figcaption></figure>' for qz, qj, cz, cj in VOICES[:n]) + "</div>"
 
 
 def gmap(L, query):
@@ -232,6 +253,11 @@ def home(L, u):
 {_sh(L, "Charts", "合格院校榜", "合格校ランキング", f'<a class="more" href="{u("results")}">{L("全部数据 →", "すべてのデータ →")}</a>')}
 {charts(L)}
 <p class="mu sm" style="margin-top:16px">{L("2021—2026 年累计合格人次，不完全统计。", "2021〜2026年の累計合格数（延べ・一部集計）。")}</p>
+</div></section>
+
+<section class="sec tight" id="voices"><div class="wrap">
+{_sh(L, "Voices", "学员怎么说", "受講生の声", f'<a class="more" href="{u("results")}">{L("更多反馈 →", "もっと見る →")}</a>')}
+{voices(L, 3)}
 </div></section>
 
 <div class="photos"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的 YAMAHA 调音台和麦克风", "校舎のYAMAHAミキサーとマイク")}"><img src="{u("static/img/keys.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的双层电子键盘", "校舎の2段キーボード")}"><img src="{u("static/img/window.webp", raw=True)}" width="1280" height="960" loading="lazy" alt="{L("贴着 CHIMUSIC 标志的校区玻璃窗", "CHIMUSICのロゴが入った校舎の窓")}"></div>
@@ -289,6 +315,7 @@ def course(L, u):
 
 def results(L, u):
     rows = "".join(f"<tr><td>{L(zh, ja)}</td><td>{n}</td></tr>" for zh, ja, n in SCHOOLS_2025)
+    rows24 = "".join(f"<tr><td>{L(zh, ja)}</td><td>{n}</td></tr>" for zh, ja, n in SCHOOLS_2024)
     return f'''
 <section class="sec"><div class="wrap">{stats(L)}
 <p class="mu" style="margin-top:28px">{L("2021—2026 年累计 341 人次：大学院 178、学部 149、专门学校 14（不完全统计）。2024 年度 83 份，2025 年度 109 份，合格率均为 95%。", "2021〜2026年の累計は延べ341名：大学院178、学部149、専門学校14（一部集計）。2024年度は83件、2025年度は109件で、合格率はいずれも95%です。")}</p>
@@ -312,6 +339,18 @@ def results(L, u):
 </tbody></table>
 <p class="k" style="margin-top:40px">MAJORS %</p>
 <div style="margin-top:12px">{meters(L)}</div>
+</div>
+</div></section>
+
+<section class="sec tight"><div class="wrap split">
+<div class="w2">
+{_sh(L, "2024", "2024 年度合格院校", "2024年度 合格校")}
+<table class="tb"><thead><tr><th>{L("院校", "学校")}</th><th>{L("人数", "人数")}</th></tr></thead><tbody>{rows24}</tbody></table>
+<p class="mu sm" style="margin-top:12px">{L("2024 年度共 83 份，合格率 95%。上表是主要院校，统计截止 2024 年 3 月 26 日。", "2024年度は計83件、合格率95%。上の表は主な合格校で、2024年3月26日時点の集計です。")}</p>
+</div>
+<div>
+<p class="k">MAJORS</p>
+<p class="mu" style="margin-top:12px">{L("合格专业包括音乐制作、爵士流行、作曲、声乐、艺术管理、钢琴、音乐教育、音乐剧、电子管风琴、大提琴、单簧管、萨克斯、音乐疗法、唱作人等。", "合格した専攻は、音楽制作、ジャズ・ポップス、作曲、声楽、アートマネジメント、ピアノ、音楽教育、ミュージカル、電子オルガン、チェロ、クラリネット、サックス、音楽療法、シンガーソングライターなどです。")}</p>
 </div>
 </div></section>
 
