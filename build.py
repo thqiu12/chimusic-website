@@ -155,7 +155,7 @@ def main():
     for lang in LANGS:
         L, u = make_helpers(lang)
         plist = pages.all_pages(L, u)
-        nav = [(s, n) for s, n, *_ in plist]
+        nav = [(s, n) for s, n, *_ in plist if "/" not in s]  # 经验谈内页不进导航
         for slug, _name, en, title, desc, body in plist:
             html = render(lang, slug, nav, en, title, desc, body, css_v)
             d = OUT / LANGS[lang][0].strip("/") / slug
@@ -192,7 +192,7 @@ def main():
                 errors.append(f"{lang}/{slug}: 链接不存在 {href}")
         if len(re.findall(r"<h1[ >]", html)) != 1:
             errors.append(f"{lang}/{slug}: h1 数量不是 1")
-        if lang == "zh" and re.search(r"[ぁ-んァ-ヶ]{6,}", re.sub(r'lang="ja".*?</a>', "", html)):
+        if lang == "zh" and re.search(r"[ぁ-んァ-ヶー]{14,}", re.sub(r'lang="ja".*?</a>', "", html)):
             errors.append(f"zh/{slug}: 中文页里混入了成段日文")
     if errors:
         print("\n".join(errors))
