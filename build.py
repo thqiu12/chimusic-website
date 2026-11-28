@@ -28,6 +28,21 @@ LOGO = ('<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r
         'stroke-width="14" stroke-dasharray="2.6 4.4" transform="rotate(-70 50 50)"/></svg>')
 
 
+WEB_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
+<!-- 知日音乐官网（静态）在 IIS 子目录下的配置：默认打开 index.html，让 webp 图片和 woff2 字体能被下载 -->
+<configuration>
+  <system.webServer>
+    <defaultDocument enabled="true"><files><remove value="index.html" /><add value="index.html" /></files></defaultDocument>
+    <staticContent>
+      <remove fileExtension=".webp" /><mimeMap fileExtension=".webp" mimeType="image/webp" />
+      <remove fileExtension=".woff2" /><mimeMap fileExtension=".woff2" mimeType="font/woff2" />
+      <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
+    </staticContent>
+  </system.webServer>
+</configuration>
+"""
+
+
 def make_helpers(lang):
     def L(zh, ja):
         return zh if lang == "zh" else ja
@@ -154,7 +169,10 @@ def main():
         (OUT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
         robots += f"Sitemap: {SITE_URL}{PREFIX}/sitemap.xml\n"
-    (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    if not PREFIX:  # 挂在子目录下时 robots.txt 不生效，由主站的 robots.txt 负责
+        (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    # IIS 主机（www.chinichi.com）用：默认文档、webp / woff2 的类型。其他主机会忽略这个文件。
+    (OUT / "web.config").write_text(WEB_CONFIG, encoding="utf-8")
 
     # ---- 检查 ----
     errors = []
