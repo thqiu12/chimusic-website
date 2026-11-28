@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""知日音乐官网构建脚本：生成中文版（/）和日文版（/ja/）到 _site/。
+
+用法：
+  python3 build.py                              本地构建
+  SITE_URL=https://example.com python3 build.py 写入 canonical、hreflang、sitemap
+  NOINDEX=1 python3 build.py                    预览环境，禁止收录
+  SITE_PREFIX=/repo python3 build.py            部署在子路径时
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pages
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "_site"
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+PREFIX = os.environ.get("SITE_PREFIX", "").rstrip("/")
+NOINDEX = os.environ.get("NOINDEX") == "1"
+LANGS = {"zh": ("", "zh-CN"), "ja": ("/ja", "ja")}
+
+LOGO = ('<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" '
+        'stroke-width="14" stroke-dasharray="2.6 4.4" transform="rotate(-70 50 50)"/></svg>')
+
+
+def make_helpers(lang):
+    def L(zh, ja):
+        return zh if lang == "zh" else ja
+
+    def u(path, raw=False):
+        if raw:
+            return f"{PREFIX}/{path}"
+        return f"{PREFIX}{LANGS[lang][0]}/{path + '/' if path else ''}"
+    return L, u
+
+
+def url_for(lang, slug):
+    return f"{PREFIX}{LANGS[lang][0]}/{slug + '/' if slug else ''}"
+
+
+def header(L, u, lang, slug, nav, solid):
+    other = "ja" if lang == "zh" else "zh"
+    links = "".join(
+        f'<a href="{u(s)}"{" aria-current=page" if s == slug else ""}>{name}</a>' for s, name in nav if s not in ("", "contact"))
+    return f'''<header class="hd{" solid" if solid else ""}">
+<a class="logo" href="{u("")}" aria-label="{L("CHIMUSIC 知日音乐 首页", "CHIMUSIC 知日音楽 ホーム")}">{LOGO}<span>CHIMUSIC</span><small>{L("知日音乐", "知日音楽")}</small></a>
+<nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a><a class="cta" href="{u("contact")}">{L("免费咨询", "無料相談")}</a></nav>
+</header>'''
+
+
+def render(lang, slug, nav, en, title, desc, body, css_v):
+    L, u = make_helpers(lang)
+    code = LANGS[lang][1]
+    head_extra = ""
+    if SITE_URL:
+        head_extra += f'<link rel="canonical" href="{SITE_URL}{url_for(lang, slug)}">\n'
+        for l2, (_, c2) in LANGS.items():
+            head_extra += f'<link rel="alternate" hreflang="{c2}" href="{SITE_URL}{url_for(l2, slug)}">\n'
+        head_extra += f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{url_for("zh", slug)}">\n'
+    if NOINDEX:
+        head_extra += '<meta name="robots" content="noindex,nofollow">\n'
+    ld = {
+        "@context": "https://schema.org", "@type": "EducationalOrganization",
+        "name": L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC"), "alternateName": ["CHIMUSIC", "知日音楽", "知日音乐"],
+        "description": desc, "slogan": "Beats never chill.",
+        "parentOrganization": {"@type": "Organization", "name": L("知日塾（知日株式会社）", "知日塾（知日株式会社）")},
+        "address": {"@type": "PostalAddress", "postalCode": "169-0075", "addressCountry": "JP", "addressRegion": "東京都",
+                    "addressLocality": "新宿区", "streetAddress": "高田馬場2丁目13-12 進和ビル 1F-3F"},
+        "telephone": ["+81-80-4340-9963", "400-0987-929"],
+    }
+    if SITE_URL:
+        ld["url"] = SITE_URL + url_for(lang, "")
+    lds = [ld]
+    if slug == "faq":
+        lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": L(qz, qj), "acceptedAnswer": {"@type": "Answer", "text": L(az, aj)}}
+            for qz, qj, az, aj in pages.FAQ]})
+    ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
+
+    if slug == "":
+        head_extra += f'<link rel="preload" as="image" href="{u("static/img/stage.webp", raw=True)}" fetchpriority="high">\n'
+        top = f'''<section class="hero">
+<img src="{u("static/img/stage.webp", raw=True)}" width="1280" height="597" fetchpriority="high" alt="{L("知日音乐高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "知日音楽 高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}">
+{header(L, u, lang, slug, nav, False)}
+<div class="hero-in"><p class="d" lang="en">Beats<br>never chill.</p>
+<div class="hero-row"><h1>{L("流行音乐、音乐制作、作曲。面向留学生的日本音乐大学升学塾，在东京高田马场。", "ポップス、音楽制作、作曲。留学生のための音楽大学受験塾。東京・高田馬場。")}</h1>
+<a class="btn" href="{u("contact")}">{L("预约免费评估 →", "無料診断を予約 →")}</a></div></div>
+</section>'''
+    else:
+        h1 = title.split("｜")[0]
+        top = f'''{header(L, u, lang, slug, nav, True)}
+<div class="ph"><div class="wrap"><p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
+
+    foot_links = "".join(f'<a href="{u(s)}">{name}</a>' for s, name in nav if s)
+    return f'''<!doctype html>
+<html lang="{code}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:locale" content="{code.replace("-", "_")}">
+{head_extra}<link rel="preload" href="{PREFIX}/static/fonts/archivo-cond-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{PREFIX}/static/site.css?v={css_v}">
+<link rel="icon" href="{PREFIX}/static/favicon.svg" type="image/svg+xml">
+{ld_html}</head>
+<body>
+<a class="skip" href="#main">{L("跳到正文", "本文へスキップ")}</a>
+{top}
+<main id="main">{body}</main>
+<section class="cta-b"><div class="wrap">
+<h2>{L("下一个 OFFER<br>属于你。", "次の合格は、<br>あなたの番。")}</h2>
+<div class="tel"><a class="btn k2" href="tel:4000987929">{L("中国热线 400 0987 929", "中国 400 0987 929")}</a><a class="btn o" href="tel:+818043409963">{L("日本热线 080 4340 9963", "日本 080 4340 9963")}</a></div>
+</div></section>
+<footer class="ft"><div class="wrap">
+<div><b>CHIMUSIC {L("知日音乐", "知日音楽")}</b><p>{L("知日塾（知日株式会社）旗下 · 面向留学生的音乐教育品牌", "知日塾（知日株式会社）運営・留学生のための音楽教育ブランド")}</p>
+<p>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F–3F</p></div>
+<nav aria-label="{L("页脚导航", "フッターナビゲーション")}">{foot_links}<a href="{url_for("ja" if lang == "zh" else "zh", slug)}">{L("日本語", "中文")}</a></nav>
+</div></footer>
+</body>
+</html>
+'''
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(ROOT / "static", OUT / "static")
+    css_v = hashlib.md5((ROOT / "static/site.css").read_bytes()).hexdigest()[:8]
+    built = {}
+    for lang in LANGS:
+        L, u = make_helpers(lang)
+        plist = pages.all_pages(L, u)
+        nav = [(s, n) for s, n, *_ in plist]
+        for slug, _name, en, title, desc, body in plist:
+            html = render(lang, slug, nav, en, title, desc, body, css_v)
+            d = OUT / LANGS[lang][0].strip("/") / slug
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(html, encoding="utf-8")
+            built[(lang, slug)] = html
+
+    robots = "User-agent: *\n" + ("Disallow: /\n" if NOINDEX else "Allow: /\n")
+    if SITE_URL:
+        urls = "".join(f"<url><loc>{SITE_URL}{url_for(l, s)}</loc></url>\n" for (l, s) in built)
+        (OUT / "sitemap.xml").write_text(
+            f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
+        robots += f"Sitemap: {SITE_URL}{PREFIX}/sitemap.xml\n"
+    (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+
+    # ---- 检查 ----
+    errors = []
+    zh = {s for (l, s) in built if l == "zh"}
+    ja = {s for (l, s) in built if l == "ja"}
+    if zh != ja:
+        errors.append(f"中日页面不成对：{zh ^ ja}")
+    for (lang, slug), html in built.items():
+        for href in re.findall(r'(?:href|src)="([^"#]+)"', html):
+            if href.startswith(("http", "tel:", "mailto:")):
+                continue
+            p = href[len(PREFIX):].split("?")[0]
+            target = OUT / p.lstrip("/")
+            if p.endswith("/"):
+                target = target / "index.html"
+            if not target.exists():
+                errors.append(f"{lang}/{slug}: 链接不存在 {href}")
+        if len(re.findall(r"<h1[ >]", html)) != 1:
+            errors.append(f"{lang}/{slug}: h1 数量不是 1")
+        if lang == "zh" and re.search(r"[ぁ-んァ-ヶ]{6,}", re.sub(r'lang="ja".*?</a>', "", html)):
+            errors.append(f"zh/{slug}: 中文页里混入了成段日文")
+    if errors:
+        print("\n".join(errors))
+        sys.exit(1)
+    print(f"OK：{len(built)} 个页面 → {OUT}" + ("" if SITE_URL else "（未设 SITE_URL，没有写 canonical / hreflang / sitemap）"))
+
+
+if __name__ == "__main__":
+    main()

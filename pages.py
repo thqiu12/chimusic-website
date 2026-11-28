@@ -1,0 +1,413 @@
+"""页面内容。每个函数接收 L（按当前语言取文案）和 u（生成站内链接），返回 HTML。
+
+文案里的数字和事实来源见 docs/design.md，改动前先核对来源。
+"""
+
+WX = "https://mp.weixin.qq.com/s?__biz=Mzk0MTUzNjI0NA=="
+
+# (中文名, 日文名, 累计 2021—2026, 2025 年度)
+SCHOOLS_TOTAL = [
+    ("昭和音乐大学", "昭和音楽大学", 100),
+    ("洗足学园音乐大学", "洗足学園音楽大学", 97),
+    ("武藏野音乐大学", "武蔵野音楽大学", 62),
+    ("东京音乐大学", "東京音楽大学", 26),
+    ("桐朋学园大学", "桐朋学園大学", 17),
+    ("东京艺术大学", "東京藝術大学", 4),
+]
+SCHOOLS_2025 = [
+    ("昭和音乐大学", "昭和音楽大学", 30),
+    ("洗足学园音乐大学", "洗足学園音楽大学", 28),
+    ("武藏野音乐大学", "武蔵野音楽大学", 14),
+    ("东京音乐大学", "東京音楽大学", 10),
+    ("桐朋学园大学", "桐朋学園大学", 6),
+    ("国立音乐大学", "国立音楽大学", 3),
+    ("尚美学园大学", "尚美学園大学", 3),
+    ("名古屋音乐大学", "名古屋音楽大学", 3),
+    ("东京艺术大学", "東京藝術大学", 1),
+    ("庆应义塾大学 SFC", "慶應義塾大学 SFC", 1),
+    ("日本大学艺术学部", "日本大学芸術学部", 1),
+    ("爱丁堡大学", "エディンバラ大学", 1),
+    ("其他院校", "その他", 8),
+]
+# 2025 年度合格专业占比（%）
+MAJORS = [
+    ("制作<br>作曲", "制作<br>作曲", 50),
+    ("爵士<br>流行", "ジャズ<br>ポップス", 13),
+    ("钢琴", "ピアノ", 9),
+    ("艺术<br>管理", "アート<br>マネジメント", 8),
+    ("音乐<br>教育", "音楽<br>教育", 6),
+    ("声乐", "声楽", 4),
+    ("音乐剧", "ミュージ<br>カル", 4),
+    ("其他", "その他", 4),
+    ("打击乐", "打楽器", 2),
+]
+RELEASES = [
+    ("音乐制作", "音楽制作", "30 岁零基础，东音大、洗足双 offer", "30歳・未経験から東京音大と洗足にダブル合格",
+     "东京音乐大学 · 洗足学园音乐大学", "東京音楽大学・洗足学園音楽大学", WX + "&mid=2247508502&idx=1&sn=1b8838dea578a50bd06a57158d8fceb7"),
+    ("三校合格", "3校合格", "中传毕业，一年半拿下东音、武藏野、洗足", "1年半で東京音大・武蔵野・洗足の3校に合格",
+     "东京音乐大学 · 武藏野音乐大学 · 洗足学园音乐大学", "東京音楽大学・武蔵野音楽大学・洗足学園音楽大学", WX + "&mid=2247508546&idx=1&sn=e4822d2ccc056d2308f268aa5c0c7828"),
+    ("MEDIA ART", "MEDIA ART", "考上洗足 Media Art，我做对了什么", "洗足メディアアートに合格するまでにやったこと",
+     "洗足学园音乐大学", "洗足学園音楽大学", WX + "&mid=2247505061&idx=1&sn=9768f76e1cb57d16cdea64fb75dc608d"),
+    ("作曲", "作曲", "东京音乐大学艺术作曲修士合格", "東京音楽大学 作曲（修士）に合格",
+     "东京音乐大学 大学院", "東京音楽大学 大学院", WX + "&mid=2247508502&idx=2&sn=dbb12da76de1583df02aca3de68e0794"),
+]
+LINEUP = [
+    ("音乐人经验谈 VOL.1", "ミュージシャン・トーク VOL.1", "Nika：J-POP 偶像歌曲怎么写", "Nika：J-POPアイドル曲の作り方",
+     "制作人，从业 10 年 · 偶像歌曲与游戏歌曲拆解", "プロデューサー（キャリア10年）・アイドル曲とゲーム楽曲の分析"),
+    ("音乐人经验谈 VOL.2", "ミュージシャン・トーク VOL.2", "中村月子：想做 Producer？", "中村月子：プロデューサーになるには",
+     "Producer、音乐人 · 高田马场校区 1F", "プロデューサー／ミュージシャン・高田馬場校 1F"),
+    ("就业说明会", "キャリア説明会", "Maki Liu × Devout Wang：音乐市场要什么人", "Maki Liu × Devout Wang：音楽業界が求める人材",
+     "娱乐、音乐、影视、广告行业的人才需求", "エンタメ・音楽・映像・広告業界の採用ニーズ"),
+    ("前辈讲习会", "先輩セミナー", "考上洗足 Media Art，我做对了什么", "洗足メディアアート合格体験",
+     "合格塾生分享备考过程", "合格した塾生による受験体験の共有"),
+    ("大师课", "マスタークラス", "音大老师面对面", "音大教員による個人レッスン",
+     "洗足、昭和、武藏野等音乐大学的老师一对一", "洗足・昭和・武蔵野など音楽大学の教員が1対1で指導"),
+]
+# 师资（来源：知日音乐折页）。(专业中文, 专业日文, 姓名中文, 姓名日文, 所属中文, 所属日文)
+TEACHERS = [
+    ("作曲", "作曲", "夏田 昌和", "夏田 昌和", "原国立音乐大学", "元 国立音楽大学"),
+    ("作曲", "作曲", "野崎 勇喜夫", "野崎 勇喜夫", "武藏野音乐大学", "武蔵野音楽大学"),
+    ("作曲 · 音乐制作", "作曲・音楽制作", "梅北 直昭", "梅北 直昭", "昭和音乐大学", "昭和音楽大学"),
+    ("音乐制作", "音楽制作", "佐藤 ひろのすけ", "佐藤 ひろのすけ", "洗足学园音乐大学", "洗足学園音楽大学"),
+    ("音乐制作 · 爵士萨克斯", "音楽制作・ジャズサックス", "斎藤 尚久", "斎藤 尚久", "昭和音乐大学", "昭和音楽大学"),
+    ("音乐制作", "音楽制作", "中野 正男", "中野 正男", "音乐制作人", "音楽プロデューサー"),
+    ("爵士萨克斯", "ジャズサックス", "多田 誠司", "多田 誠司", "洗足学园音乐大学", "洗足学園音楽大学"),
+    ("爵士吉他", "ジャズギター", "布川 俊樹", "布川 俊樹", "洗足学园音乐大学", "洗足学園音楽大学"),
+    ("爵士钢琴", "ジャズピアノ", "成田 佑一", "成田 佑一", "爵士钢琴家", "ジャズピアニスト"),
+    ("流行演唱", "ポップスボーカル", "DAISUKE", "DAISUKE", "昭和音乐大学", "昭和音楽大学"),
+    ("声乐", "声楽", "铃木 とも惠", "鈴木 とも惠", "昭和音乐大学", "昭和音楽大学"),
+    ("声乐", "声楽", "的场 辰郎", "的場 辰郎", "昭和音乐大学", "昭和音楽大学"),
+    ("打击乐", "打楽器", "三村 奈々恵", "三村 奈々恵", "昭和音乐大学", "昭和音楽大学"),
+    ("艺术管理", "アートマネジメント", "酒井 健太郎", "酒井 健太郎", "昭和音乐大学", "昭和音楽大学"),
+]
+GEAR = ["Behringer X32 COMPACT / X32P", "Behringer S16 / S32", "Genelec 8020DPM", "YAMAHA PX3", "YAMAHA MG10XUF",
+        "RME UCX", "Austrian Audio OC16", "Audio-Technica AT4050", "SONY CD900ST", "YAMAHA C3A"]
+VOICES = [
+    ("中职学历零基础转音乐，5 个月拿下 offer。第一次来日本很紧张，连生活租房老师都帮我搞定。",
+     "専門学校卒・未経験から音楽へ。5か月で合格できました。初めての日本で不安でしたが、住まい探しまで先生が助けてくれました。",
+     "李同学 · 昭和音乐大学 音乐疗法 学部", "李さん・昭和音楽大学 音楽療法（学部）"),
+    ("日语 N5 起步。OC 见教授加上作品集指导，让我成了这届大学院唯一的中国合格者。",
+     "日本語はN5からのスタート。オープンキャンパスでの教授面談と作品集指導のおかげで、今年度の大学院で唯一の中国人合格者になれました。",
+     "崔同学 · 洗足学园音乐大学 音乐音响设计 大学院", "崔さん・洗足学園音楽大学 音楽・音響デザイン（大学院）"),
+    ("日本考的视唱练耳和国内那套不太一样，还好赴日前就报了知日，少走很多弯路。",
+     "日本のソルフェージュ試験は中国とは違います。来日前から知日で準備していたので、遠回りせずに済みました。",
+     "白同学 · 东京音乐大学 媒体音乐 学部", "白さん・東京音楽大学 ミュージック・メディア（学部）"),
+]
+
+
+def _sh(L, en, zh, ja, more=""):
+    return f'<div class="sh"><h2><span class="d" lang="en">{en}</span>{L(zh, ja)}</h2>{more}</div>'
+
+
+def stats(L):
+    return f'''<ul class="stats">
+<li><b>341</b><span>{L("累计合格人次，2021—2026 年", "累計合格数（2021〜2026年・延べ）")}</span></li>
+<li><b class="c-teal">109</b><span>{L("2025 年度合格通知", "2025年度の合格数")}</span></li>
+<li><b class="c-or">95%</b><span>{L("2024、2025 年度合格率", "2024・2025年度の合格率")}</span></li>
+<li><b>50%</b><span>{L("合格者里音乐制作 / 作曲的占比", "合格者に占める音楽制作・作曲の割合")}</span></li>
+</ul>'''
+
+
+def timeline(L):
+    def trk(no, zh, ja, clips):
+        return f'<div class="trk"><span class="n"><i>{no}</i>{L(zh, ja)}</span>{clips}</div>'
+    def clip(start, span, cls, zh, ja):
+        return f'<span class="clip {cls}" style="grid-column:{start}/span {span}">{L(zh, ja)}</span>'
+    rows = "".join([
+        trk("01", "音乐日语", "音楽日本語", clip(2, 10, "", "JLPT · EJU 留考日语 · 口语", "JLPT・EJU日本語・会話")),
+        trk("02", "专业课", "専門レッスン", clip(2, 2, "gy", "能力评估", "実力診断") + clip(4, 9, "or", "DAW · 作编曲 · 音色设计 · 演奏", "DAW・作編曲・音色デザイン・演奏")),
+        trk("03", "理论课", "音楽理論", clip(4, 6, "ye", "乐理 · 视唱练耳 · 和声学 · 音乐史", "楽典・ソルフェージュ・和声・音楽史")),
+        trk("04", "作品集", "作品集", clip(7, 5, "wh", "原创作品 · 校内录音 · 研究计划书", "オリジナル作品・校内録音・研究計画書")),
+        trk("05", "校内考实训", "入試対策", clip(9, 3, "", "出愿 · 小论文 · 面试", "出願・小論文・面接") + clip(12, 2, "or", "OFFER", "合格")),
+    ])
+    return f'''<div class="daw" tabindex="0" role="region" aria-label="{L("备考流程时间线", "受験準備のタイムライン")}"><div class="daw-in">
+<div class="trk ruler"><span class="n">TRACKS</span><span>{L("入塾 · 评估", "入塾・診断")}</span><span>{L("打基础", "基礎づくり")}</span><span>{L("做作品", "作品制作")}</span><span>{L("出愿 · 校内考", "出願・入試")}</span></div>
+{rows}<div class="playhead" aria-hidden="true"></div></div></div>'''
+
+
+def meters(L):
+    li = "".join(f'<li><b>{v}</b><i style="--v:{v}"></i><span>{L(zh, ja)}</span></li>' for zh, ja, v in MAJORS)
+    return f'<ul class="meters" aria-label="{L("2025 年度合格专业占比（%）", "2025年度 合格専攻の割合（%）")}">{li}</ul>'
+
+
+def releases(L):
+    return '<div class="rel">' + "".join(
+        f'<a href="{url}" rel="noopener"><span class="cv"><small>{L(tz, tj)}</small><b>{L(hz, hj)}</b></span><span>{L(sz, sj)}</span></a>'
+        for tz, tj, hz, hj, sz, sj, url in RELEASES) + "</div>"
+
+
+def lineup(L, n=None):
+    return '<ul class="lineup">' + "".join(
+        f'<li><small>{L(kz, kj)}</small><b>{L(hz, hj)}</b><p class="mu">{L(sz, sj)}</p></li>'
+        for kz, kj, hz, hj, sz, sj in LINEUP[:n]) + "</ul>"
+
+
+def charts(L):
+    return '<ol class="charts">' + "".join(
+        f'<li><i>{i:02d}</i><span>{L(zh, ja)}</span><span>{n}</span></li>' for i, (zh, ja, n) in enumerate(SCHOOLS_TOTAL, 1)) + "</ol>"
+
+
+def voices(L):
+    return '<div class="voices">' + "".join(
+        f'<figure><blockquote>{L(qz, qj)}</blockquote><figcaption>{L(cz, cj)}</figcaption></figure>' for qz, qj, cz, cj in VOICES) + "</div>"
+
+
+def campus(L):
+    items = [("东京 高田马场 ×2", "東京 高田馬場 ×2", 1), ("大阪", "大阪", 0), ("京都", "京都", 0), ("成都", "成都", 0),
+             ("西安", "西安", 0), ("武汉", "武漢", 0), ("上海", "上海", 0), ("广州", "広州", 0)]
+    return '<ul class="pills">' + "".join(f'<li{" class=on" if on else ""}>{L(zh, ja)}</li>' for zh, ja, on in items) + "</ul>"
+
+
+# ---------- 页面 ----------
+
+def home(L, u):
+    return f'''
+<div class="ticker" aria-hidden="true"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span></div>
+<section class="sec"><div class="wrap">{stats(L)}</div></section>
+
+<section class="sec tight" id="flow"><div class="wrap">
+{_sh(L, "Session", "备考流程：一条工程做到底", "受験準備の流れ", f'<a class="more" href="{u("course")}">{L("课程详情 →", "コース詳細 →")}</a>')}
+{timeline(L)}
+<p class="mu sm" style="margin-top:16px">{L("学部、大学院都可选 VIP 一对一或小班；可选日籍老师授课，前期由中国音乐老师陪同翻译。", "学部・大学院とも、VIP個人指導または少人数クラスを選べます。日本人講師のレッスンには、初期は中国人講師が通訳として同席します。")}</p>
+</div></section>
+
+<section class="sec" id="releases"><div class="wrap">
+{_sh(L, "New Releases", "合格经验谈", "合格体験記", f'<a class="more" href="{u("results")}">{L("合格实绩 →", "合格実績 →")}</a>')}
+{releases(L)}
+</div></section>
+
+<section class="sec panel"><div class="wrap split" style="align-items:flex-end">
+<div><p class="k">MIXER</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("一半的合格，<br>来自音乐制作和作曲。", "合格の半分は、<br>音楽制作と作曲。")}</h2>
+<p class="lead mu">{L("2025 年度 109 份合格通知的专业分布。流行、爵士、音响设计、Media Art 这些方向，是我们最熟的路。", "2025年度の合格109件の専攻別内訳です。ポップス、ジャズ、音響デザイン、メディアアートは、私たちが最も得意とする分野です。")}</p></div>
+<div class="w2">{meters(L)}</div>
+</div></section>
+
+<section class="sec paper" id="lineup"><div class="wrap split">
+<div><h2><span class="d" lang="en" style="font-size:clamp(40px,6vw,84px);display:block">Lineup</span></h2>
+<p style="margin-top:18px;font-size:22px;font-weight:900;line-height:1.5">{L("希望每位热爱音乐的同学，都能有学上、有饭吃。", "音楽が好きなすべての学生が、学び、音楽で生きていけるように。")}</p>
+<p class="mu" style="margin-top:12px">{L("长期和日本及海外音乐产业一线的音乐人、制作人合作。讲座、现场交流、行业岗位和项目对接，帮你从“学音乐”走到“进入音乐行业”。", "日本と海外の音楽業界の第一線で活動するミュージシャン・プロデューサーと継続的に連携。講座、交流会、業界の仕事やプロジェクトの紹介を通じて、「音楽を学ぶ」から「音楽業界で働く」までを支えます。")}</p>
+<img src="{u("static/img/vinyl.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区里的黑胶唱机和唱片", "校舎にあるレコードプレーヤーとレコード")}" style="margin-top:28px;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover">
+</div>
+<div class="w2">{lineup(L, 4)}<a class="more" href="{u("sessions")}" style="margin-top:16px">{L("全部现场与师资 →", "イベントと講師を見る →")}</a></div>
+</div></section>
+
+<section class="sec" id="charts"><div class="wrap">
+{_sh(L, "Charts", "合格院校榜", "合格校ランキング", f'<a class="more" href="{u("results")}">{L("全部数据 →", "すべてのデータ →")}</a>')}
+{charts(L)}
+<p class="mu sm" style="margin-top:16px">{L("2021—2026 年累计合格人次，不完全统计。", "2021〜2026年の累計合格数（延べ・一部集計）。")}</p>
+</div></section>
+
+<div class="photos"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的 YAMAHA 调音台和麦克风", "校舎のYAMAHAミキサーとマイク")}"><img src="{u("static/img/keys.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的双层电子键盘", "校舎の2段キーボード")}"><img src="{u("static/img/window.webp", raw=True)}" width="1280" height="960" loading="lazy" alt="{L("贴着 CHIMUSIC 标志的校区玻璃窗", "CHIMUSICのロゴが入った校舎の窓")}"></div>
+
+<section class="sec bd"><div class="wrap split">
+<h2><span class="d" lang="en" style="font-size:clamp(40px,6vw,84px);display:block">On tour</span><span style="display:block;margin-top:12px;font-size:22px;font-weight:900">{L("中日校区", "日本・中国の校舎")}</span></h2>
+<div class="w2">{campus(L)}<a class="more" href="{u("studio")}" style="margin-top:16px">{L("录音棚与校区 →", "スタジオと校舎 →")}</a></div>
+</div></section>'''
+
+
+def course(L, u):
+    def mod(t, d):
+        return f"<dt>{t}</dt><dd>{d}</dd>"
+    ug = "".join([
+        mod(L("音乐专业课", "専門レッスン"), L("综合能力评估、留学升学规划、专业能力提升、作品集指导、专业创作指导、志望理由书指导", "実力診断、進学プランニング、専門力の強化、作品集指導、創作指導、志望理由書の指導")),
+        mod(L("理论课", "音楽理論"), L("音乐院校分析、基础乐理、音乐史、视唱练耳", "音楽大学の分析、楽典、音楽史、ソルフェージュ")),
+        mod(L("校内考实训", "入試対策"), L("出愿指导、小论文写作、作品发表指导、英语笔试、模拟面试", "出願指導、小論文、作品発表、英語筆記、模擬面接")),
+        mod(L("音乐日语", "音楽日本語"), L("JLPT 日语、EJU 留考日语、日语口语", "JLPT、EJU日本語、会話")),
+    ])
+    gr = "".join([
+        mod(L("音乐专业课", "専門レッスン"), L("综合能力评估、留学升学规划、专业能力提升、作品集指导、专业创作指导、研究计划书写作", "実力診断、進学プランニング、専門力の強化、作品集指導、創作指導、研究計画書の作成")),
+        mod(L("理论课", "音楽理論"), L("音乐院校分析、和声学、音乐ゼミ", "音楽大学の分析、和声学、音楽ゼミ")),
+        mod(L("校内考实训", "入試対策"), L("出愿指导、小论文写作、作品发表指导、英语笔试、模拟面试", "出願指導、小論文、作品発表、英語筆記、模擬面接")),
+        mod(L("音乐日语", "音楽日本語"), L("JLPT 日语、日语口语", "JLPT、会話")),
+    ])
+    return f'''
+<section class="sec"><div class="wrap">
+{_sh(L, "Two tracks", "学部和大学院，两条路线", "学部と大学院、2つのコース")}
+<div class="cards">
+<div class="card"><p class="k">UNDERGRADUATE</p><h3>{L("学部课程", "学部コース")}</h3><dl>{ug}</dl></div>
+<div class="card"><p class="k">GRADUATE</p><h3>{L("大学院课程", "大学院コース")}</h3><dl>{gr}</dl></div>
+</div></div></section>
+
+<section class="sec tight"><div class="wrap">
+{_sh(L, "Session", "备考流程", "受験準備の流れ")}
+{timeline(L)}
+</div></section>
+
+<section class="sec panel"><div class="wrap">
+{_sh(L, "How it works", "上课方式", "レッスンの形式")}
+<div class="cards">
+<div class="card"><h3>{L("VIP 一对一或小班", "VIP個人指導・少人数クラス")}</h3><p>{L("学部、大学院都可以选。零基础、转专业、专业进阶都能接。", "学部・大学院とも選択可能。未経験、専攻変更、レベルアップのいずれにも対応します。")}</p></div>
+<div class="card"><h3>{L("日籍老师授课", "日本人講師のレッスン")}</h3><p>{L("可选日籍老师授课，前期由中国音乐老师陪同翻译；还有日籍老师陪练演奏。", "日本人講師のレッスンを選択でき、初期は中国人講師が通訳として同席します。演奏の伴奏・指導も行います。")}</p></div>
+<div class="card"><h3>{L("线上线下同步", "オンラインと対面を併用")}</h3><p>{L("中日校区课程打通，人在国内也可以先开始。", "日本と中国の校舎でカリキュラムを共有。来日前から学習を始められます。")}</p></div>
+<div class="card"><h3>{L("活动与实践", "イベントと実践")}</h3><p>{L("音乐会和作品鉴赏活动、乐段写作应用课、制作人讲座。", "コンサート・作品鑑賞会、フレーズ作成の実践クラス、プロデューサーによる講座。")}</p></div>
+</div></div></section>
+
+<section class="sec"><div class="wrap split">
+<div><p class="k">MAJORS</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("覆盖的专业方向", "対応する専攻")}</h2>
+<p class="lead mu">{L("音乐制作 / 作曲、音乐教育、爵士流行、钢琴 / 打击乐、艺术管理、声乐 / 音乐剧。", "音楽制作／作曲、音楽教育、ジャズ・ポップス、ピアノ／打楽器、アートマネジメント、声楽／ミュージカル。")}</p></div>
+<div class="w2">{meters(L)}<p class="mu sm" style="margin-top:12px">{L("2025 年度合格专业占比（%）。", "2025年度 合格専攻の割合（%）。")}</p></div>
+</div></section>'''
+
+
+def results(L, u):
+    rows = "".join(f"<tr><td>{L(zh, ja)}</td><td>{n}</td></tr>" for zh, ja, n in SCHOOLS_2025)
+    return f'''
+<section class="sec"><div class="wrap">{stats(L)}
+<p class="mu" style="margin-top:28px">{L("2021—2026 年累计 341 人次：大学院 178、学部 149、专门学校 14（不完全统计）。2024 年度 83 份，2025 年度 109 份，合格率均为 95%。", "2021〜2026年の累計は延べ341名：大学院178、学部149、専門学校14（一部集計）。2024年度は83件、2025年度は109件で、合格率はいずれも95%です。")}</p>
+</div></section>
+
+<section class="sec tight"><div class="wrap">
+{_sh(L, "Charts", "累计合格院校榜", "累計 合格校ランキング")}
+{charts(L)}
+</div></section>
+
+<section class="sec panel"><div class="wrap split">
+<div class="w2">
+{_sh(L, "2025", "2025 年度合格院校", "2025年度 合格校")}
+<table class="tb"><thead><tr><th>{L("院校", "学校")}</th><th>{L("人数", "人数")}</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="mu sm" style="margin-top:12px">{L("统计期间 2024 年 4 月至 2025 年 3 月，共 109 份。", "集計期間：2024年4月〜2025年3月、計109件。")}</p>
+</div>
+<div>
+<p class="k">DEGREES</p>
+<table class="tb" style="margin-top:12px"><tbody>
+<tr><td>{L("修士", "修士")}</td><td>50</td></tr><tr><td>{L("学士", "学士")}</td><td>50</td></tr><tr><td>{L("专门学校", "専門学校")}</td><td>5</td></tr><tr><td>{L("研究生", "研究生")}</td><td>4</td></tr>
+</tbody></table>
+<p class="k" style="margin-top:40px">MAJORS %</p>
+<div style="margin-top:12px">{meters(L)}</div>
+</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+{_sh(L, "New Releases", "合格经验谈", "合格体験記")}
+{releases(L)}
+</div></section>
+
+<section class="sec tight"><div class="wrap">
+{_sh(L, "Voices", "学生之声", "受講生の声")}
+{voices(L)}
+</div></section>'''
+
+
+def sessions(L, u):
+    tg = "".join(f"<li><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></li>" for mz, mj, nz, nj, az, aj in TEACHERS)
+    return f'''
+<section class="sec"><div class="wrap">
+{_sh(L, "Lineup", "制作人现场与讲座", "プロデューサー講座・イベント")}
+{lineup(L)}
+</div></section>
+
+<section class="sec panel"><div class="wrap">
+{_sh(L, "Faculty", "师资", "講師")}
+<p class="lead mu" style="margin:-16px 0 32px">{L("洗足、昭和、武藏野等音乐大学的老师和一线音乐人一对一指导。", "洗足・昭和・武蔵野などの音楽大学の教員と、第一線のミュージシャンが1対1で指導します。")}</p>
+<ul class="tgrid">{tg}</ul>
+</div></section>
+
+<section class="sec"><div class="wrap split">
+<div><p class="k">HEAD OF MUSIC</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("海日娜 · 音乐教研组负责人", "海日娜・音楽教務責任者")}</h2></div>
+<div class="w2"><p>{L("洗足学园音乐大学 音响设计 修士，桐朋学园大学 博士。青年作曲家。", "洗足学園音楽大学 音響デザイン（修士）、桐朋学園大学（博士）。作曲家。")}</p>
+<p class="mu" style="margin-top:12px">{L("教授 DAW 基础、电子音乐作曲、流行作编曲与改编、音乐编程、音色设计、即兴伴奏等课程，教学经验 6 年以上。", "DAW基礎、電子音楽の作曲、ポップスの作編曲、音楽プログラミング、音色デザイン、即興伴奏などを担当。指導歴6年以上。")}</p></div>
+</div></section>
+
+<section class="sec paper"><div class="wrap split">
+<h2 style="font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.3">{L("不只考进去，<br>还要干这行。", "合格の先、<br>音楽を仕事にするまで。")}</h2>
+<div class="w2"><p style="font-size:18px">{L("在系统的音乐教育之外，通过行业导向的讲座、现场交流活动，以及音乐行业岗位与项目的推荐和对接，帮助学生理解真实的音乐工作场景。", "体系的な音楽教育に加えて、業界志向の講座や交流イベント、音楽業界の仕事・プロジェクトの紹介を通じて、実際の音楽の現場を理解できるよう支援します。")}</p></div>
+</div></section>'''
+
+
+def studio(L, u):
+    gear = "".join(f"<li>{g}</li>" for g in GEAR)
+    return f'''
+<div class="photos"><img src="{u("static/img/stage.webp", raw=True)}" width="1280" height="597" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><img src="{u("static/img/piano.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"></div>
+
+<section class="sec"><div class="wrap split">
+<div>{_sh(L, "Studio", "接近行业标准的环境", "業界標準に近い環境")}
+<p class="mu">{L("高田马场独栋校区，黑白配暖光，阶梯形舞台和大幕布投影。从练习、排练到演出、录音，都在校内完成。还有多架钢琴和多间独立琴房。", "高田馬場の独立校舎。白と黒に暖色の照明、階段状のステージと大型スクリーンを備えています。練習、リハーサルから本番、録音まで校内で完結。ピアノと個室の練習室も複数あります。")}</p></div>
+<ul class="gear w2">{gear}</ul>
+</div></section>
+
+<section class="sec panel"><div class="wrap">
+{_sh(L, "Access", "东京校区", "東京の校舎")}
+<div class="cards">
+<address class="card addr"><b>{L("东京本部（综合 2 号馆）", "東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>
+<address class="card addr"><b>{L("综合 5 号馆（音乐会 · 排练）", "総合5号館（コンサート・リハーサル）")}</b>〒171-0033 東京都豊島区高田3丁目36-4 B1</address>
+</div></div></section>
+
+<section class="sec"><div class="wrap split">
+<h2><span class="d" lang="en" style="font-size:clamp(40px,6vw,84px);display:block">On tour</span><span style="display:block;margin-top:12px;font-size:22px;font-weight:900">{L("中日校区", "日本・中国の校舎")}</span></h2>
+<div class="w2">{campus(L)}<p class="mu" style="margin-top:16px">{L("国内的成都、西安、武汉、上海、广州校区，可以不出国门就开始准备日本音乐考学。", "中国の成都・西安・武漢・上海・広州の校舎では、来日前から日本の音大受験の準備を始められます。")}</p></div>
+</div></section>'''
+
+
+FAQ = [
+    ("零基础或者转专业，可以报吗？", "未経験や専攻変更でも受講できますか？",
+     "可以。课程支持零基础、转专业和专业进阶。合格经验谈里有 30 岁零基础考上东京音乐大学和洗足学园音乐大学音乐制作方向的例子。",
+     "はい。未経験、専攻変更、レベルアップのいずれにも対応しています。30歳・未経験から東京音楽大学と洗足学園音楽大学の音楽制作系に合格した例もあります。"),
+    ("主要辅导哪些专业？", "どの専攻に対応していますか？",
+     "音乐制作 / 作曲、爵士流行、音乐教育、钢琴 / 打击乐、艺术管理、声乐 / 音乐剧。2025 年度合格者里一半是音乐制作 / 作曲方向。",
+     "音楽制作／作曲、ジャズ・ポップス、音楽教育、ピアノ／打楽器、アートマネジメント、声楽／ミュージカルです。2025年度は合格者の半数が音楽制作・作曲系でした。"),
+    ("学部课程和大学院课程有什么不同？", "学部コースと大学院コースの違いは？",
+     "学部课程的理论课是基础乐理、音乐史、视唱练耳，文书是志望理由书，日语包含 EJU 留考日语；大学院课程的理论课是和声学和音乐ゼミ，文书是研究计划书。",
+     "学部コースの理論は楽典・音楽史・ソルフェージュ、書類は志望理由書で、日本語にはEJU対策を含みます。大学院コースの理論は和声学と音楽ゼミ、書類は研究計画書です。"),
+    ("日语不好可以吗？", "日本語に自信がなくても大丈夫ですか？",
+     "课程里有音乐日语（JLPT、EJU 留考日语、口语）。日籍老师授课时，前期有中国音乐老师陪同翻译。",
+     "コースに音楽日本語（JLPT、EJU日本語、会話）が含まれます。日本人講師のレッスンには、初期は中国人講師が通訳として同席します。"),
+    ("上课是一对一还是班课？", "個人指導とクラス、どちらですか？",
+     "学部和大学院都可以选 VIP 一对一或小班。",
+     "学部・大学院とも、VIP個人指導または少人数クラスを選べます。"),
+    ("人在国内可以先开始吗？", "中国にいるうちから始められますか？",
+     "可以。国内有成都、西安、武汉、上海、广州校区，中日校区课程线上线下同步。",
+     "はい。中国には成都・西安・武漢・上海・広州に校舎があり、日本の校舎とオンライン・対面でカリキュラムを共有しています。"),
+    ("主要合格哪些学校？", "主な合格校は？",
+     "2021—2026 年累计合格人次：昭和音乐大学 100、洗足学园音乐大学 97、武藏野音乐大学 62、东京音乐大学 26、桐朋学园大学 17、东京艺术大学 4（不完全统计）。",
+     "2021〜2026年の累計（延べ・一部集計）：昭和音楽大学100、洗足学園音楽大学97、武蔵野音楽大学62、東京音楽大学26、桐朋学園大学17、東京藝術大学4。"),
+    ("毕业以后的就业有支持吗？", "卒業後の就職支援はありますか？",
+     "有。知日音乐长期和音乐产业一线的音乐人、制作人合作，举办就业说明会和制作人讲座，并提供音乐行业岗位与项目的推荐和对接。",
+     "あります。音楽業界の第一線のミュージシャン・プロデューサーと連携し、キャリア説明会やプロデューサー講座を開催。音楽業界の仕事やプロジェクトの紹介も行っています。"),
+    ("知日音乐和知日塾是什么关系？", "知日音楽と知日塾の関係は？",
+     "知日音乐（CHIMUSIC）是知日塾（知日株式会社）旗下面向留学生的音乐教育品牌。",
+     "知日音楽（CHIMUSIC）は、知日塾（知日株式会社）が運営する留学生向けの音楽教育ブランドです。"),
+]
+
+
+def faq(L, u):
+    items = "".join(f"<details><summary>{L(qz, qj)}</summary><p>{L(az, aj)}</p></details>" for qz, qj, az, aj in FAQ)
+    return f'<section class="sec"><div class="wrap faq">{items}</div></section>'
+
+
+def contact(L, u):
+    return f'''
+<section class="sec"><div class="wrap">
+<div class="cards">
+<div class="card"><p class="k">CHINA</p><h3><a href="tel:4000987929">400 0987 929</a></h3><p>{L("中国统一咨询热线", "中国からのお問い合わせ")}</p></div>
+<div class="card"><p class="k">JAPAN</p><h3><a href="tel:+818043409963">080 4340 9963</a></h3><p>{L("日本统一咨询热线", "日本国内のお問い合わせ")}</p></div>
+<div class="card"><p class="k">WECHAT</p><h3>{L("知日音楽CHIMUSIC", "知日音楽CHIMUSIC")}</h3><p>{L("微信公众号，搜索名称关注后留言咨询。", "WeChat公式アカウント。アカウント名で検索してフォローのうえ、メッセージでお問い合わせください。")}</p></div>
+</div>
+<p class="lead mu" style="margin-top:32px">{L("告诉我们你的专业、目前的水平和目标院校，老师会先做一次免费的能力评估和升学规划。带上你的 demo 更好。", "専攻、現在のレベル、志望校をお知らせください。まず無料の実力診断と進学プランニングを行います。デモ音源があればぜひお持ちください。")}</p>
+</div></section>
+
+<section class="sec panel"><div class="wrap">
+{_sh(L, "Access", "到校咨询", "来校でのご相談")}
+<div class="cards">
+<address class="card addr"><b>{L("知日音乐 东京本部（综合 2 号馆）", "知日音楽 東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>
+</div></div></section>'''
+
+
+def all_pages(L, u):
+    """(slug, 导航名, 页面大标题英文, 标题, 描述, 正文)"""
+    return [
+        ("", L("首页", "ホーム"), "", L("知日音乐 CHIMUSIC｜流行音乐与音乐制作的日本音大升学塾", "知日音楽 CHIMUSIC｜留学生のための音大受験塾（音楽制作・ポップス）"),
+         L("知日音乐（CHIMUSIC）是面向留学生的日本音乐大学升学塾，以流行音乐、音乐制作、作曲为主。2021—2026 年累计合格 341 人次，2025 年度合格 109 份，合格率 95%。东京高田马场。",
+           "知日音楽（CHIMUSIC）は、留学生のための音楽大学受験塾です。音楽制作・作曲・ポップスを中心に、2021〜2026年の累計合格数は延べ341名、2025年度は109件・合格率95%。東京・高田馬場。"), home(L, u)),
+        ("course", L("课程", "コース"), "Course", L("课程｜学部与大学院的日本音大升学课程", "コース｜学部・大学院の音大受験コース"),
+         L("知日音乐的学部课程和大学院课程：音乐专业课、理论课、校内考实训、音乐日语，VIP 一对一或小班，可选日籍老师授课。", "知日音楽の学部コース・大学院コース。専門レッスン、音楽理論、入試対策、音楽日本語。VIP個人指導または少人数クラス。"), course(L, u)),
+        ("results", L("合格实绩", "合格実績"), "Results", L("合格实绩｜2021—2026 年累计 341 人次", "合格実績｜2021〜2026年 累計延べ341名"),
+         L("知日音乐合格实绩：昭和音乐大学、洗足学园音乐大学、武藏野音乐大学、东京音乐大学、桐朋学园大学、东京艺术大学等。2025 年度 109 份，合格率 95%。", "知日音楽の合格実績：昭和音楽大学、洗足学園音楽大学、武蔵野音楽大学、東京音楽大学、桐朋学園大学、東京藝術大学など。2025年度は109件、合格率95%。"), results(L, u)),
+        ("sessions", L("现场与师资", "講座・講師"), "Lineup", L("现场与师资｜制作人讲座、大师课和授课老师", "講座・講師｜プロデューサー講座、マスタークラス、講師紹介"),
+         L("知日音乐的制作人讲座、就业说明会、大师课，以及来自洗足、昭和、武藏野等音乐大学的授课老师。", "知日音楽のプロデューサー講座、キャリア説明会、マスタークラスと、洗足・昭和・武蔵野など音楽大学の講師陣。"), sessions(L, u)),
+        ("studio", L("录音棚与校区", "スタジオ・校舎"), "Studio", L("录音棚与校区｜东京高田马场", "スタジオ・校舎｜東京・高田馬場"),
+         L("知日音乐东京高田马场校区的舞台、录音与监听设备、琴房，以及中日各地校区。", "知日音楽 東京・高田馬場校のステージ、録音・モニター機材、練習室と、日本・中国各地の校舎。"), studio(L, u)),
+        ("faq", L("常见问题", "よくある質問"), "FAQ", L("常见问题｜日本音乐留学与知日音乐", "よくある質問｜日本の音大留学と知日音楽"),
+         L("零基础能不能报、辅导哪些专业、学部和大学院课程的区别、日语要求、合格院校和就业支持。", "未経験でも受講できるか、対応専攻、学部と大学院の違い、日本語、合格校、就職支援について。"), faq(L, u)),
+        ("contact", L("咨询", "お問い合わせ"), "Contact", L("咨询｜预约免费评估", "お問い合わせ｜無料診断のご予約"),
+         L("知日音乐咨询方式：中国热线 400 0987 929，日本热线 080 4340 9963，东京高田马场校区。", "知日音楽へのお問い合わせ：中国 400 0987 929、日本 080 4340 9963、東京・高田馬場校。"), contact(L, u)),
+    ]
