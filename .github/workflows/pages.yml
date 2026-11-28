@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 构建网站（含中日成对、链接检查）
+        # 定下正式域名之前，先发布在 github.io 的项目网址上，并禁止搜索引擎收录。
+        # 切到正式域名时：仓库变量 SITE_URL 填域名、SITE_PREFIX 填空、NOINDEX 填 0，并加 static/CNAME。
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://thqiu12.github.io' }}
+          SITE_PREFIX: ${{ vars.SITE_PREFIX || '/chimusic-website' }}
+          NOINDEX: ${{ vars.NOINDEX || '1' }}
+        run: python3 build.py
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
