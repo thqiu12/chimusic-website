@@ -14,4 +14,7 @@ NOINDEX=1 python3 build.py                      # 预览环境，禁止收录
 - `static/`：样式、字体、照片。
 - `docs/design.md`：设计说明、内容来源和口径。
 
+- 正式网址 https://www.chinichi.com/music/ ，上传方法见 `上线步骤.md`（`./pack.sh` 打包）。
+- 确认用网址 https://thqiu12.github.io/chimusic-website/ （推到 main 自动更新，禁止收录）。
+
 上线前按 `~/.claude/CLAUDE.md` 的规则跑手机版 Lighthouse。

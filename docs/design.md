@@ -26,6 +26,6 @@
 - 师资只列折页上所属清楚的 14 位。日文版人名的汉字是按简体转写的，上线前要逐个核对。
 
 ## 未定
-- 域名和部署位置。定了以后用 `SITE_URL=https://域名 python3 build.py` 构建，才会写 canonical、hreflang 和 sitemap。
+- 正式网址已定：https://www.chinichi.com/music/ （日文版 /music/ja/），见 `上线步骤.md`。等同事上传到主机。
 - 咨询表单：第一版只有电话和公众号，没有会发消息的表单。
 - 图形 Logo：现在是按校区玻璃上的圆环画的近似版，拿到正式 Logo 文件后替换 build.py 里的 LOGO。
