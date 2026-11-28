@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 
 import pages
+import stories
+from datetime import date
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
@@ -37,6 +39,7 @@ WEB_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
       <remove fileExtension=".webp" /><mimeMap fileExtension=".webp" mimeType="image/webp" />
       <remove fileExtension=".woff2" /><mimeMap fileExtension=".woff2" mimeType="font/woff2" />
       <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
+      <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="7.00:00:00" />
     </staticContent>
   </system.webServer>
 </configuration>
@@ -95,6 +98,24 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": L(qz, qj), "acceptedAnswer": {"@type": "Answer", "text": L(az, aj)}}
             for qz, qj, az, aj in pages.FAQ]})
+    st = next((s for s in stories.STORIES if slug == "stories/" + s["slug"]), None)
+    if st:
+        art = {"@context": "https://schema.org", "@type": "Article", "headline": L(*st["title"]), "description": desc,
+               "datePublished": st["date"], "inLanguage": code,
+               "author": {"@type": "Organization", "name": L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")},
+               "publisher": {"@type": "Organization", "name": L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")}}
+        if SITE_URL:
+            art["mainEntityOfPage"] = SITE_URL + url_for(lang, slug)
+            art["image"] = f"{SITE_URL}{PREFIX}/static/img/og.jpg"
+            lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
+                {"@type": "ListItem", "position": 2, "name": L("合格实绩", "合格実績"), "item": SITE_URL + url_for(lang, "results")},
+                {"@type": "ListItem", "position": 3, "name": L(*st["title"])}]})
+        lds.append(art)
+    if SITE_URL:
+        head_extra += (f'<meta property="og:url" content="{SITE_URL}{url_for(lang, slug)}">\n'
+                       f'<meta property="og:image" content="{SITE_URL}{PREFIX}/static/img/og.jpg">\n'
+                       '<meta name="twitter:card" content="summary_large_image">\n')
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
 
     if slug == "":
@@ -120,7 +141,8 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#0b0b0b">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{"article" if slug.startswith("stories/") else "website"}">
+<meta property="og:site_name" content="{L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="{code.replace("-", "_")}">
@@ -165,7 +187,8 @@ def main():
 
     robots = "User-agent: *\n" + ("Disallow: /\n" if NOINDEX else "Allow: /\n")
     if SITE_URL:
-        urls = "".join(f"<url><loc>{SITE_URL}{url_for(l, s)}</loc></url>\n" for (l, s) in built)
+        today = date.today().isoformat()
+        urls = "".join(f"<url><loc>{SITE_URL}{url_for(l, s)}</loc><lastmod>{today}</lastmod></url>\n" for (l, s) in built)
         (OUT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
         robots += f"Sitemap: {SITE_URL}{PREFIX}/sitemap.xml\n"
@@ -194,6 +217,17 @@ def main():
             errors.append(f"{lang}/{slug}: h1 数量不是 1")
         if lang == "zh" and re.search(r"[ぁ-んァ-ヶー]{14,}", re.sub(r'lang="ja".*?</a>', "", html)):
             errors.append(f"zh/{slug}: 中文页里混入了成段日文")
+    titles = {}
+    for (lang, slug), html in built.items():
+        t = re.search(r"<title>(.*?)</title>", html).group(1)
+        if (lang, t) in titles:
+            errors.append(f"{lang}/{slug}: 标题和 {titles[(lang, t)]} 重复")
+        titles[(lang, t)] = slug
+        if not re.search(r'<meta name="description" content="[^"]{20,}"', html):
+            errors.append(f"{lang}/{slug}: 缺少页面描述")
+        for alt in re.findall(r'<img [^>]*?alt="([^"]*)"', html):
+            if not alt.strip():
+                errors.append(f"{lang}/{slug}: 有图片没有文字说明")
     if errors:
         print("\n".join(errors))
         sys.exit(1)

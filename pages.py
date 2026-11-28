@@ -141,9 +141,14 @@ def story(L, u, s):
 </div></section>'''
 
 
-def lineup(L, n=None):
+def lineup(L, u, n=None):
+    def head(zh, ja):
+        # 有站内内页的讲座，标题直接链接过去
+        if "Media Art" in zh:
+            return f'<a href="{u("stories/senzoku-media-arts")}">{L(zh, ja)} →</a>'
+        return L(zh, ja)
     return '<ul class="lineup">' + "".join(
-        f'<li><small>{L(kz, kj)}</small><b>{L(hz, hj)}</b><p class="mu">{L(sz, sj)}</p></li>'
+        f'<li><small>{L(kz, kj)}</small><b>{head(hz, hj)}</b><p class="mu">{L(sz, sj)}</p></li>'
         for kz, kj, hz, hj, sz, sj in LINEUP[:n]) + "</ul>"
 
 
@@ -193,7 +198,7 @@ def home(L, u):
 <p class="mu" style="margin-top:12px">{L("长期和日本及海外音乐产业一线的音乐人、制作人合作。讲座、现场交流、行业岗位和项目对接，帮你从“学音乐”走到“进入音乐行业”。", "日本と海外の音楽業界の第一線で活動するミュージシャン・プロデューサーと継続的に連携。講座、交流会、業界の仕事やプロジェクトの紹介を通じて、「音楽を学ぶ」から「音楽業界で働く」までを支えます。")}</p>
 <img src="{u("static/img/vinyl.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区里的黑胶唱机和唱片", "校舎にあるレコードプレーヤーとレコード")}" style="margin-top:28px;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover">
 </div>
-<div class="w2">{lineup(L, 4)}<a class="more" href="{u("sessions")}" style="margin-top:16px">{L("全部现场与师资 →", "イベントと講師を見る →")}</a></div>
+<div class="w2">{lineup(L, u, 4)}<a class="more" href="{u("sessions")}" style="margin-top:16px">{L("全部现场与师资 →", "イベントと講師を見る →")}</a></div>
 </div></section>
 
 <section class="sec" id="charts"><div class="wrap">
@@ -298,7 +303,7 @@ def sessions(L, u):
     return f'''
 <section class="sec"><div class="wrap">
 {_sh(L, "Lineup", "制作人现场与讲座", "プロデューサー講座・イベント")}
-{lineup(L)}
+{lineup(L, u)}
 </div></section>
 
 <section class="sec panel"><div class="wrap">
