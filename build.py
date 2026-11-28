@@ -167,6 +167,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <p>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F–3F</p></div>
 <nav aria-label="{L("页脚导航", "フッターナビゲーション")}">{foot_links}<a href="{url_for("ja" if lang == "zh" else "zh", slug)}">{L("日本語", "中文")}</a></nav>
 </div></footer>
+<script src="{PREFIX}/static/site.js?v={css_v}" defer></script>
 </body>
 </html>
 '''

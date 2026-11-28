@@ -180,6 +180,15 @@ def voices(L):
         f'<figure><blockquote>{L(qz, qj)}</blockquote><figcaption>{L(cz, cj)}</figcaption></figure>' for qz, qj, cz, cj in VOICES) + "</div>"
 
 
+def gmap(L, query):
+    """地址下面的 Google 地图：一个外链，加一个点开才加载的内嵌地图（不点不请求 Google，国内访问不受影响）。"""
+    from urllib.parse import quote
+    q = quote(query)
+    return (f'<p class="maplink"><a href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener">{L("在 Google 地图中打开 →", "Googleマップで開く →")}</a></p>'
+            f'<div class="map"><button type="button" data-map="https://www.google.com/maps?q={q}&amp;z=17&amp;output=embed&amp;hl={L("zh-CN", "ja")}" data-title="{L("Google 地图：", "Googleマップ：")}{query}">{L("在本页显示地图", "このページで地図を表示")}</button>'
+            f'<p class="sm mu">{L("地图由 Google 提供，中国大陆网络可能无法显示。", "地図はGoogleが提供しています。")}</p></div>')
+
+
 def campus(L):
     items = [("东京 高田马场 ×2", "東京 高田馬場 ×2", 1), ("大阪", "大阪", 0), ("京都", "京都", 0), ("成都", "成都", 0),
              ("西安", "西安", 0), ("武汉", "武漢", 0), ("上海", "上海", 0), ("广州", "広州", 0)]
@@ -357,8 +366,8 @@ def studio(L, u):
 <section class="sec panel"><div class="wrap">
 {_sh(L, "Access", "东京校区", "東京の校舎")}
 <div class="cards">
-<address class="card addr"><b>{L("东京本部（综合 2 号馆）", "東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>
-<address class="card addr"><b>{L("综合 5 号馆（音乐会 · 排练）", "総合5号館（コンサート・リハーサル）")}</b>〒171-0033 東京都豊島区高田3丁目36-4 B1</address>
+<div class="card"><address class="addr"><b>{L("东京本部（综合 2 号馆）", "東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>{gmap(L, "東京都新宿区高田馬場2丁目13-12")}</div>
+<div class="card"><address class="addr"><b>{L("综合 5 号馆（音乐会 · 排练）", "総合5号館（コンサート・リハーサル）")}</b>〒171-0033 東京都豊島区高田3丁目36-4 B1</address>{gmap(L, "東京都豊島区高田3丁目36-4")}</div>
 </div></div></section>
 
 <section class="sec"><div class="wrap split">
@@ -417,7 +426,7 @@ def contact(L, u):
 <section class="sec panel"><div class="wrap">
 {_sh(L, "Access", "到校咨询", "来校でのご相談")}
 <div class="cards">
-<address class="card addr"><b>{L("知日音乐 东京本部（综合 2 号馆）", "知日音楽 東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>
+<div class="card"><address class="addr"><b>{L("知日音乐 东京本部（综合 2 号馆）", "知日音楽 東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>{gmap(L, "東京都新宿区高田馬場2丁目13-12")}</div>
 </div></div></section>'''
 
 
