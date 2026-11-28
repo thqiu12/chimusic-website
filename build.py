@@ -41,8 +41,9 @@ WEB_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
       <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
       <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="7.00:00:00" />
     </staticContent>
+    <!-- 用 File 方式才会保留 404 状态码；ExecuteURL 在这台主机上会变成 200 -->
     <httpErrors errorMode="Custom" existingResponse="Replace">
-      <remove statusCode="404" subStatusCode="-1" /><error statusCode="404" path="__PREFIX__/404.html" responseMode="ExecuteURL" />
+      <remove statusCode="404" subStatusCode="-1" /><error statusCode="404" path="404.html" responseMode="File" />
     </httpErrors>
   </system.webServer>
 </configuration>
