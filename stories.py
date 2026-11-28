@@ -293,3 +293,8 @@ GUIDES = [
         ],
     },
 ]
+
+
+from guides_more import GUIDES_MORE  # noqa: E402
+
+GUIDES += GUIDES_MORE
