@@ -3,7 +3,7 @@
 文案里的数字和事实来源见 docs/design.md，改动前先核对来源。
 """
 
-WX = "https://mp.weixin.qq.com/s?__biz=Mzk0MTUzNjI0NA=="
+from stories import STORIES
 
 # (中文名, 日文名, 累计 2021—2026, 2025 年度)
 SCHOOLS_TOTAL = [
@@ -40,16 +40,6 @@ MAJORS = [
     ("音乐剧", "ミュージ<br>カル", 4),
     ("其他", "その他", 4),
     ("打击乐", "打楽器", 2),
-]
-RELEASES = [
-    ("音乐制作", "音楽制作", "30 岁零基础，东音大、洗足双 offer", "30歳・未経験から東京音大と洗足にダブル合格",
-     "东京音乐大学 · 洗足学园音乐大学", "東京音楽大学・洗足学園音楽大学", WX + "&mid=2247508502&idx=1&sn=1b8838dea578a50bd06a57158d8fceb7"),
-    ("三校合格", "3校合格", "中传毕业，一年半拿下东音、武藏野、洗足", "1年半で東京音大・武蔵野・洗足の3校に合格",
-     "东京音乐大学 · 武藏野音乐大学 · 洗足学园音乐大学", "東京音楽大学・武蔵野音楽大学・洗足学園音楽大学", WX + "&mid=2247508546&idx=1&sn=e4822d2ccc056d2308f268aa5c0c7828"),
-    ("MEDIA ART", "MEDIA ART", "考上洗足 Media Art，我做对了什么", "洗足メディアアートに合格するまでにやったこと",
-     "洗足学园音乐大学", "洗足学園音楽大学", WX + "&mid=2247505061&idx=1&sn=9768f76e1cb57d16cdea64fb75dc608d"),
-    ("作曲", "作曲", "东京音乐大学艺术作曲修士合格", "東京音楽大学 作曲（修士）に合格",
-     "东京音乐大学 大学院", "東京音楽大学 大学院", WX + "&mid=2247508502&idx=2&sn=dbb12da76de1583df02aca3de68e0794"),
 ]
 LINEUP = [
     ("音乐人经验谈 VOL.1", "ミュージシャン・トーク VOL.1", "Nika：J-POP 偶像歌曲怎么写", "Nika：J-POPアイドル曲の作り方",
@@ -130,10 +120,25 @@ def meters(L):
     return f'<ul class="meters" aria-label="{L("2025 年度合格专业占比（%）", "2025年度 合格専攻の割合（%）")}">{li}</ul>'
 
 
-def releases(L):
+def releases(L, u, skip=None):
     return '<div class="rel">' + "".join(
-        f'<a href="{url}" rel="noopener"><span class="cv"><small>{L(tz, tj)}</small><b>{L(hz, hj)}</b></span><span>{L(sz, sj)}</span></a>'
-        for tz, tj, hz, hj, sz, sj, url in RELEASES) + "</div>"
+        f'<a href="{u("stories/" + s["slug"])}"><span class="cv"><small>{L(*s["tag"])}</small><b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
+        for s in STORIES if s["slug"] != skip) + "</div>"
+
+
+def story(L, u, s):
+    secs = "".join(
+        f'<h2>{L(*h)}</h2>' + "".join(f"<p>{L(*para)}</p>" for para in paras) for h, paras in s["body"])
+    return f'''
+<section class="sec"><div class="wrap"><article class="story">
+<p class="meta"><span>{L(*s["tag"])}</span><span>{L(*s["schools"])}</span><time datetime="{s["date"]}">{s["date"]}</time></p>
+{secs}
+<p class="src">{L("整理自知日音乐公众号「知日音楽CHIMUSIC」的同名文章。", "知日音楽のWeChat公式アカウント「知日音楽CHIMUSIC」掲載記事をもとに構成しました。")}</p>
+</article></div></section>
+<section class="sec bd"><div class="wrap">
+{_sh(L, "More", "其他合格经验谈", "ほかの合格体験記", f'<a class="more" href="{u("results")}">{L("合格实绩 →", "合格実績 →")}</a>')}
+{releases(L, u, skip=s["slug"])}
+</div></section>'''
 
 
 def lineup(L, n=None):
@@ -173,7 +178,7 @@ def home(L, u):
 
 <section class="sec" id="releases"><div class="wrap">
 {_sh(L, "New Releases", "合格经验谈", "合格体験記", f'<a class="more" href="{u("results")}">{L("合格实绩 →", "合格実績 →")}</a>')}
-{releases(L)}
+{releases(L, u)}
 </div></section>
 
 <section class="sec panel"><div class="wrap split" style="align-items:flex-end">
@@ -279,7 +284,7 @@ def results(L, u):
 
 <section class="sec"><div class="wrap">
 {_sh(L, "New Releases", "合格经验谈", "合格体験記")}
-{releases(L)}
+{releases(L, u)}
 </div></section>
 
 <section class="sec tight"><div class="wrap">
@@ -410,4 +415,7 @@ def all_pages(L, u):
          L("零基础能不能报、辅导哪些专业、学部和大学院课程的区别、日语要求、合格院校和就业支持。", "未経験でも受講できるか、対応専攻、学部と大学院の違い、日本語、合格校、就職支援について。"), faq(L, u)),
         ("contact", L("咨询", "お問い合わせ"), "Contact", L("咨询｜预约免费评估", "お問い合わせ｜無料診断のご予約"),
          L("知日音乐咨询方式：中国热线 400 0987 929，日本热线 080 4340 9963，东京高田马场校区。", "知日音楽へのお問い合わせ：中国 400 0987 929、日本 080 4340 9963、東京・高田馬場校。"), contact(L, u)),
+    ] + [
+        ("stories/" + s["slug"], "", "Story", L(*s["title"]) + L("｜合格经验谈", "｜合格体験記"), L(*s["lead"]), story(L, u, s))
+        for s in STORIES
     ]
