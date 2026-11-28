@@ -41,6 +41,9 @@ WEB_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
       <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
       <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="7.00:00:00" />
     </staticContent>
+    <httpErrors errorMode="Custom" existingResponse="Replace">
+      <remove statusCode="404" subStatusCode="-1" /><error statusCode="404" path="__PREFIX__/404.html" responseMode="ExecuteURL" />
+    </httpErrors>
   </system.webServer>
 </configuration>
 """
@@ -98,7 +101,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": L(qz, qj), "acceptedAnswer": {"@type": "Answer", "text": L(az, aj)}}
             for qz, qj, az, aj in pages.FAQ]})
-    st = next((s for s in stories.STORIES if slug == "stories/" + s["slug"]), None)
+    st = {**{"stories/" + s["slug"]: s for s in stories.STORIES}, **{"guide/" + g["slug"]: g for g in stories.GUIDES}}.get(slug)
     if st:
         art = {"@context": "https://schema.org", "@type": "Article", "headline": L(*st["title"]), "description": desc,
                "datePublished": st["date"], "inLanguage": code,
@@ -109,7 +112,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
             art["image"] = f"{SITE_URL}{PREFIX}/static/img/og.jpg"
             lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
-                {"@type": "ListItem", "position": 2, "name": L("合格实绩", "合格実績"), "item": SITE_URL + url_for(lang, "results")},
+                {"@type": "ListItem", "position": 2, "name": L("经验谈与指南", "体験記とガイド"), "item": SITE_URL + url_for(lang, "stories")},
                 {"@type": "ListItem", "position": 3, "name": L(*st["title"])}]})
         lds.append(art)
     if SITE_URL:
@@ -141,7 +144,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#0b0b0b">
-<meta property="og:type" content="{"article" if slug.startswith("stories/") else "website"}">
+<meta property="og:type" content="{"article" if slug.startswith(("stories/", "guide/")) else "website"}">
 <meta property="og:site_name" content="{L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
@@ -177,7 +180,7 @@ def main():
     for lang in LANGS:
         L, u = make_helpers(lang)
         plist = pages.all_pages(L, u)
-        nav = [(s, n) for s, n, *_ in plist if "/" not in s]  # 经验谈内页不进导航
+        nav = [(s, n) for s, n, *_ in plist if n]  # 没有导航名的页面（经验谈、指南）不进导航
         for slug, _name, en, title, desc, body in plist:
             html = render(lang, slug, nav, en, title, desc, body, css_v)
             d = OUT / LANGS[lang][0].strip("/") / slug
@@ -195,7 +198,18 @@ def main():
     if not PREFIX:  # 挂在子目录下时 robots.txt 不生效，由主站的 robots.txt 负责
         (OUT / "robots.txt").write_text(robots, encoding="utf-8")
     # IIS 主机（www.chinichi.com）用：默认文档、webp / woff2 的类型。其他主机会忽略这个文件。
-    (OUT / "web.config").write_text(WEB_CONFIG, encoding="utf-8")
+    cfg = WEB_CONFIG.replace("__PREFIX__", PREFIX)
+    if os.environ.get("NO_CUSTOM_404") == "1":  # 主机不允许子目录改错误页时的退路
+        cfg = re.sub(r"    <httpErrors.*?</httpErrors>\n", "", cfg, flags=re.S)
+    (OUT / "web.config").write_text(cfg, encoding="utf-8")
+    # 找不到页面时显示的页面（不进站点地图，禁止收录）
+    L, u = make_helpers("zh")
+    body404 = f'''<section class="sec"><div class="wrap"><p class="lead" lang="ja">お探しのページは見つかりませんでした。</p>
+<p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="{u("")}">回到首页</a><a class="btn o" href="{url_for("ja", "")}" lang="ja">日本語トップへ</a></p></div></section>'''
+    nav_zh = [(s, n) for s, n, *_ in pages.all_pages(L, u) if n]
+    html404 = render("zh", "404", nav_zh, "404", "找不到页面｜知日音乐 CHIMUSIC", "这个网址没有内容，可能是链接写错了或页面已经移走。请从首页重新进入。", body404, css_v)
+    html404 = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n', "", html404).replace("<meta name=\"theme-color\"", "<meta name=\"robots\" content=\"noindex\">\n<meta name=\"theme-color\"")
+    (OUT / "404.html").write_text(html404, encoding="utf-8")
 
     # ---- 检查 ----
     errors = []

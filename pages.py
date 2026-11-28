@@ -3,7 +3,7 @@
 文案里的数字和事实来源见 docs/design.md，改动前先核对来源。
 """
 
-from stories import STORIES
+from stories import GUIDES, STORIES
 
 # (中文名, 日文名, 累计 2021—2026, 2025 年度)
 SCHOOLS_TOTAL = [
@@ -136,8 +136,26 @@ def story(L, u, s):
 <p class="src">{L("整理自知日音乐公众号「知日音楽CHIMUSIC」的同名文章。", "知日音楽のWeChat公式アカウント「知日音楽CHIMUSIC」掲載記事をもとに構成しました。")}</p>
 </article></div></section>
 <section class="sec bd"><div class="wrap">
-{_sh(L, "More", "其他合格经验谈", "ほかの合格体験記", f'<a class="more" href="{u("results")}">{L("合格实绩 →", "合格実績 →")}</a>')}
+{_sh(L, "More", "合格经验谈", "合格体験記", f'<a class="more" href="{u("stories")}">{L("全部 →", "すべて見る →")}</a>')}
 {releases(L, u, skip=s["slug"])}
+</div></section>'''
+
+
+def guide_list(L, u):
+    return '<ul class="lineup">' + "".join(
+        f'<li><small>{L(*g["tag"])}</small><b><a href="{u("guide/" + g["slug"])}">{L(*g["title"])} →</a></b><p class="mu">{L(*g["schools"])}</p></li>'
+        for g in GUIDES) + "</ul>"
+
+
+def stories_index(L, u):
+    return f'''
+<section class="sec"><div class="wrap">
+{_sh(L, "New Releases", "合格经验谈", "合格体験記", f'<a class="more" href="{u("results")}">{L("合格实绩 →", "合格実績 →")}</a>')}
+{releases(L, u)}
+</div></section>
+<section class="sec bd"><div class="wrap">
+{_sh(L, "Guide", "升学指南", "進学ガイド")}
+{guide_list(L, u)}
 </div></section>'''
 
 
@@ -182,7 +200,7 @@ def home(L, u):
 </div></section>
 
 <section class="sec" id="releases"><div class="wrap">
-{_sh(L, "New Releases", "合格经验谈", "合格体験記", f'<a class="more" href="{u("results")}">{L("合格实绩 →", "合格実績 →")}</a>')}
+{_sh(L, "New Releases", "合格经验谈", "合格体験記", f'<a class="more" href="{u("stories")}">{L("全部经验谈和指南 →", "体験記とガイド一覧 →")}</a>')}
 {releases(L, u)}
 </div></section>
 
@@ -254,7 +272,8 @@ def course(L, u):
 
 <section class="sec"><div class="wrap split">
 <div><p class="k">MAJORS</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("覆盖的专业方向", "対応する専攻")}</h2>
-<p class="lead mu">{L("音乐制作 / 作曲、音乐教育、爵士流行、钢琴 / 打击乐、艺术管理、声乐 / 音乐剧。", "音楽制作／作曲、音楽教育、ジャズ・ポップス、ピアノ／打楽器、アートマネジメント、声楽／ミュージカル。")}</p></div>
+<p class="lead mu">{L("音乐制作 / 作曲、音乐教育、爵士流行、钢琴 / 打击乐、艺术管理、声乐 / 音乐剧。", "音楽制作／作曲、音楽教育、ジャズ・ポップス、ピアノ／打楽器、アートマネジメント、声楽／ミュージカル。")}</p>
+<a class="more" href="{u("guide/new-majors-without-performance-exam")}" style="margin-top:12px">{L("没有音乐基础？看三个不考实技的新专业 →", "音楽経験がない方へ：実技試験のない新設コース →")}</a></div>
 <div class="w2">{meters(L)}<p class="mu sm" style="margin-top:12px">{L("2025 年度合格专业占比（%）。", "2025年度 合格専攻の割合（%）。")}</p></div>
 </div></section>'''
 
@@ -423,4 +442,10 @@ def all_pages(L, u):
     ] + [
         ("stories/" + s["slug"], "", "Story", L(*s["title"]) + L("｜合格经验谈", "｜合格体験記"), L(*s["lead"]), story(L, u, s))
         for s in STORIES
+    ] + [
+        ("guide/" + g["slug"], "", "Guide", L(*g["title"]) + L("｜升学指南", "｜進学ガイド"), L(*g["lead"]), story(L, u, g))
+        for g in GUIDES
+    ] + [
+        ("stories", "", "Stories", L("合格经验谈与升学指南｜知日音乐", "合格体験記と進学ガイド｜知日音楽"),
+         L("知日音乐学生的合格经验谈，以及日本音乐大学的专业和入试指南。", "知日音楽の受講生による合格体験記と、日本の音楽大学の専攻・入試ガイド。"), stories_index(L, u)),
     ]
