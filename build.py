@@ -26,7 +26,7 @@ PREFIX = os.environ.get("SITE_PREFIX", "").rstrip("/")
 NOINDEX = os.environ.get("NOINDEX") == "1"
 # 咨询表单提交到 CRM（chinichi_OS）的接口地址。为空时咨询页不显示表单。
 # 接口上线后把地址填到 DEFAULT_LEAD_ENDPOINT；临时覆盖用环境变量 LEAD_ENDPOINT。
-DEFAULT_LEAD_ENDPOINT = ""
+DEFAULT_LEAD_ENDPOINT = "https://chinichi-os.com/api/public/web-lead"
 pages.LEAD_ENDPOINT = os.environ.get("LEAD_ENDPOINT", DEFAULT_LEAD_ENDPOINT)
 LANGS = {"zh": ("", "zh-CN"), "ja": ("/ja", "ja")}
 
@@ -43,13 +43,19 @@ WEB_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
       <remove fileExtension=".webp" /><mimeMap fileExtension=".webp" mimeType="image/webp" />
       <remove fileExtension=".woff2" /><mimeMap fileExtension=".woff2" mimeType="font/woff2" />
       <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
-      <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="7.00:00:00" />
+      <!-- 网页不缓存（改版后马上能看到），静态文件在下面的 location 里设 30 天 -->
+      <clientCache cacheControlMode="DisableCache" />
     </staticContent>
     <!-- 用 File 方式才会保留 404 状态码；ExecuteURL 在这台主机上会变成 200 -->
     <httpErrors errorMode="Custom" existingResponse="Replace">
       <remove statusCode="404" subStatusCode="-1" /><error statusCode="404" path="404.html" responseMode="File" />
     </httpErrors>
   </system.webServer>
+  <location path="static">
+    <system.webServer>
+      <staticContent><clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="30.00:00:00" /></staticContent>
+    </system.webServer>
+  </location>
 </configuration>
 """
 

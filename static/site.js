@@ -37,11 +37,16 @@ document.addEventListener("click", function (e) {
     say("sending");
     fetch(form.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.text().then(function (t) { return t ? JSON.parse(t) : {}; });
+        return r.text().then(function (t) {
+          var d = {};
+          try { d = t ? JSON.parse(t) : {}; } catch (x) {}
+          /* 400 / 429 时接口会给一句可以直接给访客看的话 */
+          if (!r.ok) throw { status: r.status, say: (r.status === 400 || r.status === 429) && d.error };
+          return d;
+        });
       })
       .then(function (d) {
-        if (d && (d.ok === false || d.success === false)) throw new Error("rejected");
+        if (!d || d.ok !== true) throw {};
         var done = document.createElement("p");
         done.className = "status done";
         done.setAttribute("role", "status");
@@ -50,6 +55,10 @@ document.addEventListener("click", function (e) {
         done.setAttribute("tabindex", "-1");
         done.focus();
       })
-      .catch(function () { button.disabled = false; say("fail", true); });
+      .catch(function (err) {
+        button.disabled = false;
+        say("fail", true);
+        if (err && err.say) status.textContent = err.say;
+      });
   });
 })();
