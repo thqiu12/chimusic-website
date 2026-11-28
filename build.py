@@ -44,7 +44,14 @@ LANGS = {"zh": ("", "zh-CN"), "ja": ("/ja", "ja")}
 QR_MAP = json.loads((ROOT / "qr/map.json").read_text(encoding="utf-8")) if (ROOT / "qr/map.json").exists() else {}
 
 
+# 企业微信「联系我」二维码的总开关。2026-11-29 用户要求先撤下：扫码后好友在成员侧没加成，访客发消息会失败，线索也进不了 CRM。
+# 图片和 qr/map.json 都留着，修通后改回 True 即可恢复。
+QR_ON = False
+
+
 def qr_block(L, lang, slug):
+    if not QR_ON:
+        return ""
     base = "/music" + LANGS[lang][0] + "/"
     name = QR_MAP.get(base + (slug + "/" if slug else ""))
     if not name and slug.startswith(("guide/", "stories/")):
