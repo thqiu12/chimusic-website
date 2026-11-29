@@ -512,10 +512,10 @@ def lead_form(L):
 <p><label for="lf-interest">{L("想学的方向", "希望する専攻")}</label><select id="lf-interest" name="interest">{interest}</select></p>
 </div>
 <div class="row">
-<p><label for="lf-wechat">{L("微信号", "WeChat ID")}</label><input id="lf-wechat" name="wechat" type="text" autocomplete="off" maxlength="40"></p>
+<p><label for="lf-wechat">{L("微信号", "WeChat ID")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-wechat" name="wechat" type="text" autocomplete="off" maxlength="40" required></p>
 <p><label for="lf-phone">{L("手机号", "電話番号")}</label><input id="lf-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></p>
 </div>
-<p class="hint">{L("微信号和手机号至少填一个。", "WeChat IDと電話番号のどちらかをご記入ください。")}</p>
+<p class="hint">{L("老师用微信联系你，请填能搜到的微信号；手机号选填。", "WeChatでご連絡します。検索できるWeChat IDをご記入ください（電話番号は任意）。")}</p>
 <div class="row">
 <p><label for="lf-location">{L("目前所在地", "現在のお住まい")}</label><select id="lf-location" name="location">{where}</select></p>
 <p></p>
@@ -526,7 +526,7 @@ def lead_form(L):
 <p><button class="btn" type="submit">{L("提交", "送信する")}</button></p>
 <p class="status" role="status" aria-live="polite"
  data-need-name="{L("请填写称呼。", "お名前をご記入ください。")}"
- data-need-contact="{L("请填写微信号或手机号。", "WeChat IDまたは電話番号をご記入ください。")}"
+ data-need-contact="{L("请填写微信号。", "WeChat IDをご記入ください。")}"
  data-need-consent="{L("请先勾选同意。", "同意にチェックを入れてください。")}"
  data-sending="{L("正在提交…", "送信中…")}"
  data-ok="{L("已收到，老师会尽快联系你。", "受け付けました。担当者よりご連絡いたします。")}"
