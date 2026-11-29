@@ -116,7 +116,7 @@ def header(L, u, lang, slug, nav, solid):
         for s, name in nav if s not in ("", "contact", "faq"))  # 常见问题只放页脚，给「指南」让出位置
     return f'''<header class="hd{" solid" if solid else ""}">
 <a class="logo" href="{u("")}" aria-label="{L("CHIMUSIC 知日音乐 首页", "CHIMUSIC 知日音楽 ホーム")}">{LOGO}<span>CHIMUSIC</span><small>{L("知日音乐", "知日音楽")}</small></a>
-<nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a><a class="cta" href="{u("contact")}{FORM_ANCHOR}">{L("免费咨询", "無料相談")}</a></nav>
+<nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}"><span class="nl">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a></span><a class="cta" href="{u("contact")}{FORM_ANCHOR}">{L("免费咨询", "無料相談")}</a></nav>
 </header>'''
 
 
@@ -179,8 +179,12 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 </section>'''
     else:
         h1 = title.split("｜")[0]
+        # 经验谈内页的页头用它封面的颜色和编号
+        cat = next((i for i, x in enumerate(stories.STORIES, 1) if "stories/" + x["slug"] == slug), 0)
+        ph_cls = f' cv c{(cat - 1) % 4 + 1}' if cat else ""
+        cat_no = f'<p class="cat" aria-hidden="true">CHI-{cat:03d}</p>' if cat else ""
         top = f'''{header(L, u, lang, slug, nav, True)}
-<div class="ph"><div class="wrap"><p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
+<div class="ph{ph_cls}"><div class="wrap">{cat_no}<p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
 
     foot_links = "".join(f'<a href="{u(s)}">{name}</a>' for s, name in nav if s)
     return f'''<!doctype html>
