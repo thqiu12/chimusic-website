@@ -53,7 +53,7 @@ function trail() {
     var f = form.elements;
     var name = f.name.value.trim(), wechat = f.wechat.value.trim(), phone = f.phone.value.trim();
     if (!name) { say("needName", true); f.name.focus(); return; }
-    if (!wechat && !phone) { say("needContact", true); f.wechat.focus(); return; }
+    if (!wechat) { say("needContact", true); f.wechat.focus(); return; }
     if (!f.consent.checked) { say("needConsent", true); f.consent.focus(); return; }
     var body = {
       site: form.dataset.site, lang: form.dataset.lang, page: trail(),
