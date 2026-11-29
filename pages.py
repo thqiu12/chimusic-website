@@ -150,7 +150,7 @@ def meters(L):
 def releases(L, u, skip=None):
     # 每篇经验谈按收录顺序给一个固定的厂牌编号（CHI-001…），跳过当前这篇时编号不变
     return '<div class="rel">' + "".join(
-        f'<a href="{u("stories/" + s["slug"])}"><span class="cv"><small><span>{L(*s["tag"])}</span><i aria-hidden="true">CHI-{i:03d}</i></small><b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
+        f'<a href="{u("stories/" + s["slug"])}"><span class="cv c{(i - 1) % 4 + 1}"><small><span>{L(*s["tag"])}</span><i aria-hidden="true">CHI-{i:03d}</i></small><b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
         for i, s in enumerate(STORIES, 1) if s["slug"] != skip) + "</div>"
 
 
@@ -290,7 +290,7 @@ def home(L, u):
 {voices(L, 3)}
 </div></section>
 
-<div class="photos"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的 YAMAHA 调音台和麦克风", "校舎のYAMAHAミキサーとマイク")}"><img src="{u("static/img/keys.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的双层电子键盘", "校舎の2段キーボード")}"><img src="{u("static/img/window.webp", raw=True)}" width="1280" height="960" loading="lazy" alt="{L("贴着 CHIMUSIC 标志的校区玻璃窗", "CHIMUSICのロゴが入った校舎の窓")}"></div>
+<div class="photos"><figure><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的 YAMAHA 调音台和麦克风", "校舎のYAMAHAミキサーとマイク")}"><figcaption aria-hidden="true">{L("MIX｜调音台", "MIX｜ミキサー")}</figcaption></figure><figure><img src="{u("static/img/keys.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的双层电子键盘", "校舎の2段キーボード")}"><figcaption aria-hidden="true">{L("KEYS｜双层键盘", "KEYS｜2段キーボード")}</figcaption></figure><figure><img src="{u("static/img/window.webp", raw=True)}" width="1280" height="960" loading="lazy" alt="{L("贴着 CHIMUSIC 标志的校区玻璃窗", "CHIMUSICのロゴが入った校舎の窓")}"><figcaption aria-hidden="true">{L("ENTRANCE｜校区入口", "ENTRANCE｜校舎入口")}</figcaption></figure></div>
 
 <section class="sec bd"><div class="wrap split">
 <h2><span class="d" lang="en" style="font-size:clamp(40px,6vw,84px);display:block">On tour</span><span style="display:block;margin-top:12px;font-size:22px;font-weight:900">{L("中日校区", "日本・中国の校舎")}</span></h2>
@@ -328,7 +328,7 @@ def course(L, u):
 
 <section class="sec panel"><div class="wrap">
 {_sh(L, "How it works", "上课方式", "レッスンの形式")}
-<div class="cards">
+<div class="cards num">
 <div class="card"><h3>{L("VIP 一对一或小班", "VIP個人指導・少人数クラス")}</h3><p>{L("学部、大学院都可以选。零基础、转专业、专业进阶都能接。", "学部・大学院とも選択可能。未経験、専攻変更、レベルアップのいずれにも対応します。")}</p></div>
 <div class="card"><h3>{L("日籍老师授课", "日本人講師のレッスン")}</h3><p>{L("可选日籍老师授课，前期由中国音乐老师陪同翻译；还有日籍老师陪练演奏。", "日本人講師のレッスンを選択でき、初期は中国人講師が通訳として同席します。演奏の伴奏・指導も行います。")}</p></div>
 <div class="card"><h3>{L("线上线下同步", "オンラインと対面を併用")}</h3><p>{L("中日校区课程打通，人在国内也可以先开始。", "日本と中国の校舎でカリキュラムを共有。来日前から学習を始められます。")}</p></div>
@@ -424,7 +424,7 @@ def sessions(L, u):
 def studio(L, u):
     gear = "".join(f"<li>{g}</li>" for g in GEAR)
     return f'''
-<div class="photos"><img src="{u("static/img/stage-clean.webp", raw=True)}" width="1280" height="597" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><img src="{u("static/img/piano.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"></div>
+<div class="photos"><figure><img src="{u("static/img/stage-clean.webp", raw=True)}" width="1280" height="597" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><figcaption aria-hidden="true">{L("STAGE｜舞台", "STAGE｜ステージ")}</figcaption></figure><figure><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><figcaption aria-hidden="true">{L("MIX｜调音台", "MIX｜ミキサー")}</figcaption></figure><figure><img src="{u("static/img/piano.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"><figcaption aria-hidden="true">{L("PRACTICE｜练琴", "PRACTICE｜練習")}</figcaption></figure></div>
 
 <section class="sec"><div class="wrap split">
 <div>{_sh(L, "Studio", "接近行业标准的环境", "業界標準に近い環境")}
