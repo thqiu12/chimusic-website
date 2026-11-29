@@ -148,9 +148,10 @@ def meters(L):
 
 
 def releases(L, u, skip=None):
+    # 每篇经验谈按收录顺序给一个固定的厂牌编号（CHI-001…），跳过当前这篇时编号不变
     return '<div class="rel">' + "".join(
-        f'<a href="{u("stories/" + s["slug"])}"><span class="cv"><small>{L(*s["tag"])}</small><b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
-        for s in STORIES if s["slug"] != skip) + "</div>"
+        f'<a href="{u("stories/" + s["slug"])}"><span class="cv"><small><span>{L(*s["tag"])}</span><i aria-hidden="true">CHI-{i:03d}</i></small><b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
+        for i, s in enumerate(STORIES, 1) if s["slug"] != skip) + "</div>"
 
 
 SRC = {
@@ -185,9 +186,11 @@ def story(L, u, s):
 def guide_list(L, u, n=None, skip=None):
     """升学指南列表，新的在前。n 限制条数，skip 排除当前这篇。"""
     gs = [g for g in sorted(GUIDES, key=lambda g: g["date"], reverse=True) if g["slug"] != skip]
-    return '<ul class="lineup">' + "".join(
-        f'<li><small>{L(*g["tag"])}</small><b><a href="{u("guide/" + g["slug"])}">{L(*g["title"])} →</a></b><p class="mu">{L(*g["schools"])}</p></li>'
-        for g in gs[:n]) + "</ul>"
+    # 曲目表样式：左边曲序号，右边发布年月
+    return '<ul class="lineup tl">' + "".join(
+        f'<li><i aria-hidden="true">{i:02d}</i><div><small>{L(*g["tag"])}</small><b><a href="{u("guide/" + g["slug"])}">{L(*g["title"])} →</a></b><p class="mu">{L(*g["schools"])}</p></div>'
+        f'<time datetime="{g["date"]}">{g["date"][:7].replace("-", ".")}</time></li>'
+        for i, g in enumerate(gs[:n], 1)) + "</ul>"
 
 
 def stories_index(L, u):
@@ -242,7 +245,7 @@ def campus(L):
 
 def home(L, u):
     return f'''
-<div class="ticker" aria-hidden="true"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span></div>
+<div class="ticker" aria-hidden="true"><div class="tk"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span><span>●</span></div><div class="tk"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span><span>●</span></div></div>
 <section class="sec"><div class="wrap">{stats(L)}</div></section>
 
 <section class="sec tight" id="flow"><div class="wrap">
@@ -421,7 +424,7 @@ def sessions(L, u):
 def studio(L, u):
     gear = "".join(f"<li>{g}</li>" for g in GEAR)
     return f'''
-<div class="photos"><img src="{u("static/img/stage.webp", raw=True)}" width="1280" height="597" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><img src="{u("static/img/piano.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"></div>
+<div class="photos"><img src="{u("static/img/stage-clean.webp", raw=True)}" width="1280" height="597" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><img src="{u("static/img/piano.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"></div>
 
 <section class="sec"><div class="wrap split">
 <div>{_sh(L, "Studio", "接近行业标准的环境", "業界標準に近い環境")}

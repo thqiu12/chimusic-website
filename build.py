@@ -169,9 +169,9 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
 
     if slug == "":
-        head_extra += f'<link rel="preload" as="image" href="{u("static/img/stage.webp", raw=True)}" fetchpriority="high">\n'
+        head_extra += f'<link rel="preload" as="image" href="{u("static/img/stage-clean.webp", raw=True)}" fetchpriority="high">\n'
         top = f'''<section class="hero">
-<img src="{u("static/img/stage.webp", raw=True)}" width="1280" height="597" fetchpriority="high" alt="{L("知日音乐高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "知日音楽 高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}">
+<img src="{u("static/img/stage-clean.webp", raw=True)}" width="1280" height="597" fetchpriority="high" alt="{L("知日音乐高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "知日音楽 高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}">
 {header(L, u, lang, slug, nav, False)}
 <div class="hero-in"><p class="d" lang="en">Beats<br>never chill.</p>
 <div class="hero-row"><h1>{L("流行音乐、音乐制作、作曲。面向留学生的日本音乐大学升学塾，在东京高田马场。", "ポップス、音楽制作、作曲。留学生のための音楽大学受験塾。東京・高田馬場。")}</h1>
