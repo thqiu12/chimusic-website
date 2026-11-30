@@ -55,10 +55,14 @@ function trail() {
     if (!name) { say("needName", true); f.name.focus(); return; }
     if (!wechat) { say("needContact", true); f.wechat.focus(); return; }
     if (!f.consent.checked) { say("needConsent", true); f.consent.focus(); return; }
+    var role = f.role.value || "", message = f.message.value.trim();
+    /* CRM 目前没有「填写人」字段，所以同时写进留言开头，老师在备注里能直接看到 */
+    var tag = role ? status.dataset[role === "parent" ? "roleParent" : "roleStudent"] : "";
+    if (tag) message = (tag + (message ? "\n" + message : "")).slice(0, 1000);
     var body = {
       site: form.dataset.site, lang: form.dataset.lang, page: trail(),
       name: name, wechat: wechat, phone: phone, interest: f.interest.value, location: f.location.value,
-      message: f.message.value.trim(), consent: true, hp: f.hp.value, ts: started
+      message: message, role: role, consent: true, hp: f.hp.value, ts: started
     };
     button.disabled = true;
     say("sending");
