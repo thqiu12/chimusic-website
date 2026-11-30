@@ -270,6 +270,10 @@ def main():
     nav_zh = [(s, n) for s, n, *_ in pages.all_pages(L, u) if n]
     html404 = render("zh", "404", nav_zh, "404", "找不到页面｜知日音乐 CHIMUSIC", "这个网址没有内容，可能是链接写错了或页面已经移走。请从首页重新进入。", body404, css_v)
     html404 = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n', "", html404).replace("<meta name=\"theme-color\"", "<meta name=\"robots\" content=\"noindex\">\n<meta name=\"theme-color\"")
+    # 没有日文版的 404 页：页头页脚的「日本語」改指日文首页，不然会再跳一次 404
+    html404 = html404.replace(f'href="{url_for("ja", "404")}"', f'href="{url_for("ja", "")}"')
+    html404 = re.sub(r'<meta property="og:url"[^>]*>\n', "", html404)
+    assert "/404/" not in html404, "404 页里还有指向 /404/ 的链接"
     (OUT / "404.html").write_text(html404, encoding="utf-8")
 
     # ---- 检查 ----
