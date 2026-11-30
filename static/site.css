@@ -410,3 +410,5 @@ ul,ol{list-style:none}
 /* r20 师资分两组 */
 .tsub{font-size:18px;font-weight:900;margin:40px 0 16px}
 .tsub:first-of-type{margin-top:0}
+/* r21 负责人照片 */
+.lp{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--panel);border:1px solid var(--line);margin-bottom:18px;display:block}
