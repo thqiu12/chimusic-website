@@ -183,8 +183,12 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         cat = next((i for i, x in enumerate(stories.STORIES, 1) if "stories/" + x["slug"] == slug), 0)
         ph_cls = f' cv c{(cat - 1) % 4 + 1}' if cat else ""
         cat_no = f'<p class="cat" aria-hidden="true">CHI-{cat:03d}</p>' if cat else ""
+        bc = ""
+        if slug.startswith(("stories/", "guide/")):
+            bc = (f'<nav class="bc" aria-label="{L("当前位置", "パンくずリスト")}"><a href="{u("")}">{L("首页", "ホーム")}</a><span aria-hidden="true">/</span>'
+                  f'<a href="{u("stories")}">{L("经验谈与指南", "体験記とガイド")}</a></nav>')
         top = f'''{header(L, u, lang, slug, nav, True)}
-<div class="ph{ph_cls}"><div class="wrap">{cat_no}<p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
+<div class="ph{ph_cls}"><div class="wrap">{bc}{cat_no}<p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
 
     foot_links = "".join(f'<a href="{u(s)}">{name}</a>' for s, name in nav if s)
     return f'''<!doctype html>

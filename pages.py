@@ -193,9 +193,19 @@ def story(L, u, s):
 </div></section>'''
 
 
-def guide_list(L, u, n=None, skip=None):
-    """升学指南列表，新的在前。n 限制条数，skip 排除当前这篇。"""
-    gs = [g for g in sorted(GUIDES, key=lambda g: g["date"], reverse=True) if g["slug"] != skip]
+# 指南的主题分组（列表页用）。每篇都要归到一组。
+GUIDE_TOPICS = [
+    ("Majors", "选专业", "専攻を選ぶ", ["music-production-three-directions", "jazz-majors", "music-education", "music-therapy", "arts-management",
+                                    "new-majors-without-performance-exam", "career-changers", "music-majors-in-japan"]),
+    ("Exam", "选校和考试", "大学選びと入試", ["schools-by-type", "entrance-exam-subjects", "application-steps", "interview"]),
+    ("Tokyo", "在东京", "東京での生活", ["tokyo-music-map"]),
+]
+assert sorted(s for *_, ss in GUIDE_TOPICS for s in ss) == sorted(g["slug"] for g in GUIDES)
+
+
+def guide_list(L, u, n=None, skip=None, only=None):
+    """升学指南列表，新的在前。n 限制条数，skip 排除当前这篇，only 只列这些 slug。"""
+    gs = [g for g in sorted(GUIDES, key=lambda g: g["date"], reverse=True) if g["slug"] != skip and (only is None or g["slug"] in only)]
     # 曲目表样式：左边曲序号，右边发布年月
     return '<ul class="lineup tl">' + "".join(
         f'<li><i aria-hidden="true">{i:02d}</i><div><small>{L(*g["tag"])}</small><b><a href="{u("guide/" + g["slug"])}">{L(*g["title"])} →</a></b><p class="mu">{L(*g["schools"])}</p></div>'
@@ -210,8 +220,8 @@ def stories_index(L, u):
 {releases(L, u)}
 </div></section>
 <section class="sec bd"><div class="wrap">
-{_sh(L, "Guide", "升学指南", "進学ガイド")}
-{guide_list(L, u)}
+{_sh(L, "Guide", "升学指南", "進学ガイド", f'<span class="mu sm">{L(f"共 {len(GUIDES)} 篇", f"全{len(GUIDES)}本")}</span>')}
+{"".join(f'<div class="gt"><h3><span class="d" lang="en">{en}</span>{L(zh, ja)}<i>{len(ss)}</i></h3>{guide_list(L, u, only=ss)}</div>' for en, zh, ja, ss in GUIDE_TOPICS)}
 </div></section>'''
 
 
@@ -474,7 +484,12 @@ def results(L, u):
 
 
 def sessions(L, u):
-    tg = "".join(f"<li><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></li>" for mz, mj, nz, nj, az, aj in TEACHERS)
+    def fam(m):
+        return "a" if ("作曲" in m or "制作" in m) else "b" if "爵士" in m else "c" if ("声乐" in m or "演唱" in m) else "d"
+    tg = "".join(f'<li class="{fam(mz)}"><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></li>' for mz, mj, nz, nj, az, aj in TEACHERS)
+    cnt = {k: sum(1 for t in TEACHERS if fam(t[0]) == k) for k in "abcd"}
+    legend = "".join(f'<li class="{k}">{L(zh, ja)}<b>{cnt[k]}</b></li>' for k, zh, ja in [
+        ("a", "作曲 · 音乐制作", "作曲・音楽制作"), ("b", "爵士", "ジャズ"), ("c", "声乐 · 流行演唱", "声楽・ポップスボーカル"), ("d", "打击乐 · 艺术管理", "打楽器・アートマネジメント")])
     return f'''
 <section class="sec"><div class="wrap">
 {_sh(L, "Lineup", "制作人现场与讲座", "プロデューサー講座・イベント")}
@@ -485,6 +500,7 @@ def sessions(L, u):
 <section class="sec panel"><div class="wrap">
 {_sh(L, "Faculty", "师资", "講師")}
 <p class="lead mu" style="margin:-16px 0 32px">{L("洗足、昭和、武藏野等音乐大学的老师和一线音乐人一对一指导。", "洗足・昭和・武蔵野などの音楽大学の教員と、第一線のミュージシャンが1対1で指導します。")}</p>
+<ul class="tleg">{legend}</ul>
 <ul class="tgrid">{tg}</ul>
 </div></section>
 

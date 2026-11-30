@@ -168,8 +168,8 @@ ul,ol{list-style:none}
 .card p,.card li{color:var(--mu);font-size:15px;margin-top:8px}
 .card dt{font-weight:700;margin-top:16px}
 .card dd{color:var(--mu);font-size:15px}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.tgrid li{background:var(--bg);padding:22px}
+.tgrid{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line)}
+.tgrid li{flex:1 1 220px;background:var(--bg);padding:22px}
 .tgrid small{color:var(--teal);font-size:13px}
 .tgrid b{display:block;font-size:20px;margin:4px 0 2px}
 .tgrid span{font-size:14px;color:var(--mu)}
@@ -293,6 +293,23 @@ ul,ol{list-style:none}
 .svc li:nth-child(4n+1)::before{color:var(--or)}.svc li:nth-child(4n+2)::before{color:var(--teal)}
 .svc b{font-weight:900;font-size:18px;line-height:1.4}
 .svc span{grid-column:2;font-size:14px;color:var(--mu)}
+/* r15：指南分组、面包屑、师资着色 */
+.gt+.gt{margin-top:56px}
+.gt h3{display:flex;align-items:baseline;gap:14px;font-size:20px;font-weight:900;margin-bottom:14px}
+.gt h3 .d{font-size:clamp(30px,4vw,48px);color:var(--teal)}
+.gt:nth-of-type(2) h3 .d{color:var(--or)}.gt:nth-of-type(3) h3 .d{color:var(--ye)}
+.gt h3 i{margin-left:auto;font-style:normal;font-family:var(--disp);font-size:24px;color:var(--mu)}
+.bc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;font-weight:700;margin-bottom:18px}
+.bc a{padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+.ph:not(.cv) .bc{color:var(--mu)}
+.tleg{display:flex;flex-wrap:wrap;gap:8px 28px;margin:-8px 0 20px;font-size:14px;color:var(--mu)}
+.tleg li{display:flex;align-items:baseline;gap:8px}
+.tleg li::before{content:"";width:10px;height:10px;flex:none;background:var(--tc)}
+.tleg b{font-family:var(--disp);font-size:22px;line-height:1;color:var(--tx)}
+.tgrid li,.tleg li{--tc:var(--or)}.tgrid .b,.tleg .b{--tc:var(--teal)}.tgrid .c,.tleg .c{--tc:var(--ye)}.tgrid .d,.tleg .d{--tc:var(--tx)}
+.tgrid li{border-top:3px solid var(--tc)}
+.tgrid li small{color:var(--tc)}
+@media (max-width:760px){.gt h3{flex-wrap:wrap;gap:4px 12px}}
 /* r14：常见问题分组、咨询三步 */
 .faq2{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px 64px;align-items:start}
 .fidx{position:sticky;top:24px;border-top:3px solid var(--tx)}
