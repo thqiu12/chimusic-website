@@ -160,7 +160,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
                "publisher": {"@type": "Organization", "name": L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")}}
         if SITE_URL:
             art["mainEntityOfPage"] = SITE_URL + url_for(lang, slug)
-            art["image"] = f"{SITE_URL}{PREFIX}/static/img/og-2.jpg"
+            art["image"] = f"{SITE_URL}{PREFIX}/static/img/og-3.jpg"
             lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
                 {"@type": "ListItem", "position": 2, "name": L("经验谈与指南", "体験記とガイド"), "item": SITE_URL + url_for(lang, "stories")},
@@ -168,7 +168,7 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         lds.append(art)
     if SITE_URL:
         head_extra += (f'<meta property="og:url" content="{SITE_URL}{url_for(lang, slug)}">\n'
-                       f'<meta property="og:image" content="{SITE_URL}{PREFIX}/static/img/og-2.jpg">\n'
+                       f'<meta property="og:image" content="{SITE_URL}{PREFIX}/static/img/og-3.jpg">\n'
                        '<meta name="twitter:card" content="summary_large_image">\n')
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
 
