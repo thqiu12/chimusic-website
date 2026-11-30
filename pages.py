@@ -76,6 +76,14 @@ TEACHERS = [
     ("打击乐", "打楽器", "三村 奈々恵", "三村 奈々恵", "昭和音乐大学", "昭和音楽大学"),
     ("艺术管理", "アートマネジメント", "酒井 健太郎", "酒井 健太郎", "昭和音乐大学", "昭和音楽大学"),
 ]
+# 老师头像（来源：知日音乐折页第 4 页，按折页上的姓名对应）。没有的显示姓氏首字。
+TEACHER_PHOTOS = {
+    "夏田 昌和": "t-natsuda.webp", "野崎 勇喜夫": "t-nozaki.webp", "梅北 直昭": "t-umekita.webp",
+    "佐藤 ひろのすけ": "t-sato.webp", "斎藤 尚久": "t-saito.webp", "中野 正男": "t-nakano.webp",
+    "多田 誠司": "t-tada.webp", "布川 俊樹": "t-fukawa.webp", "成田 佑一": "t-narita.webp",
+    "DAISUKE": "t-daisuke.webp", "铃木 とも惠": "t-suzuki.webp", "的场 辰郎": "t-matoba.webp",
+    "酒井 健太郎": "t-sakai.webp",
+}
 GEAR = ["Behringer X32 COMPACT / X32P", "Behringer S16 / S32", "Genelec 8020DPM", "YAMAHA PX3", "YAMAHA MG10XUF",
         "RME UCX", "Austrian Audio OC16", "Audio-Technica AT4050", "SONY CD900ST", "YAMAHA C3A"]
 VOICES = [
@@ -486,7 +494,12 @@ def results(L, u):
 def sessions(L, u):
     def fam(m):
         return "a" if ("作曲" in m or "制作" in m) else "b" if "爵士" in m else "c" if ("声乐" in m or "演唱" in m) else "d"
-    tg = "".join(f'<li class="{fam(mz)}"><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></li>' for mz, mj, nz, nj, az, aj in TEACHERS)
+    def face(nz, nj):
+        f = TEACHER_PHOTOS.get(nz)
+        if f:
+            return f'<img class="tp" src="{u("static/img/" + f, raw=True)}" alt="{L(nz + " 老师的照片", nj + " 先生の写真")}" width="72" height="72" loading="lazy" decoding="async">'
+        return f'<span class="tp" aria-hidden="true">{L(nz, nj)[0]}</span>'
+    tg = "".join(f'<li class="{fam(mz)}">{face(nz, nj)}<div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj in TEACHERS)
     cnt = {k: sum(1 for t in TEACHERS if fam(t[0]) == k) for k in "abcd"}
     legend = "".join(f'<li class="{k}">{L(zh, ja)}<b>{cnt[k]}</b></li>' for k, zh, ja in [
         ("a", "作曲 · 音乐制作", "作曲・音楽制作"), ("b", "爵士", "ジャズ"), ("c", "声乐 · 流行演唱", "声楽・ポップスボーカル"), ("d", "打击乐 · 艺术管理", "打楽器・アートマネジメント")])

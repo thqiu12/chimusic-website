@@ -400,3 +400,8 @@ ul,ol{list-style:none}
 .lead .who label span{display:block;min-width:120px;text-align:center;padding:12px 20px;border:1px solid #6b665f;border-radius:10px;background:var(--panel)}
 .lead .who input:checked+span{border-color:var(--teal);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 .lead .who input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+/* r19 师资头像 */
+.tgrid li{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;flex-basis:260px}
+.tgrid .tp{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--panel);border:1px solid var(--line)}
+.tgrid span.tp{display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--tc)}
+.tgrid li div span{display:block}
