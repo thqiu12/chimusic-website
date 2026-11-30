@@ -641,18 +641,17 @@ def lead_form(L):
 <form class="lead" data-endpoint="{LEAD_ENDPOINT}" data-site="chimusic" data-lang="{L("zh", "ja")}" novalidate>
 <div class="row">
 <p><label for="lf-name">{L("称呼", "お名前")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-name" name="name" type="text" autocomplete="name" maxlength="40" required></p>
-<p><label for="lf-interest">{L("想学的方向", "希望する専攻")}</label><select id="lf-interest" name="interest">{interest}</select></p>
-</div>
-<div class="row">
 <p><label for="lf-wechat">{L("微信号", "WeChat ID")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-wechat" name="wechat" type="text" autocomplete="off" maxlength="40" required></p>
-<p><label for="lf-phone">{L("手机号", "電話番号")}</label><input id="lf-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></p>
 </div>
-<p class="hint">{L("老师用微信联系你，请填能搜到的微信号；手机号选填。", "WeChatでご連絡します。検索できるWeChat IDをご記入ください（電話番号は任意）。")}</p>
+<p class="hint">{L("只填这两项就可以提交。老师用微信联系你，请填能搜到的微信号。", "この2項目だけで送信できます。WeChatでご連絡しますので、検索できるWeChat IDをご記入ください。")}</p>
+<details class="opt"><summary>{L("补充信息（选填）：方向、手机号、所在地、留言", "追加情報（任意）：専攻、電話番号、お住まい、メッセージ")}</summary>
 <div class="row">
-<p><label for="lf-location">{L("目前所在地", "現在のお住まい")}</label><select id="lf-location" name="location">{where}</select></p>
-<p></p>
+<p><label for="lf-interest">{L("想学的方向", "希望する専攻")}</label><select id="lf-interest" name="interest"><option value="">{L("不选", "選択しない")}</option>{interest}</select></p>
+<p><label for="lf-location">{L("目前所在地", "現在のお住まい")}</label><select id="lf-location" name="location"><option value="">{L("不选", "選択しない")}</option>{where}</select></p>
 </div>
-<p><label for="lf-message">{L("留言（选填）：目前的水平、目标院校等", "メッセージ（任意）：現在のレベル、志望校など")}</label><textarea id="lf-message" name="message" rows="4" maxlength="800"></textarea></p>
+<p><label for="lf-phone">{L("手机号", "電話番号")}</label><input id="lf-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></p>
+<p><label for="lf-message">{L("留言：目前的水平、目标院校等", "メッセージ：現在のレベル、志望校など")}</label><textarea id="lf-message" name="message" rows="4" maxlength="800"></textarea></p>
+</details>
 <p class="hp" aria-hidden="true"><label for="lf-hp">Leave this empty</label><input id="lf-hp" name="hp" type="text" tabindex="-1" autocomplete="off"></p>
 <p class="consent"><input id="lf-consent" name="consent" type="checkbox" required><label for="lf-consent">{L("我同意：填写的信息只用于知日音乐和知日塾的老师与我联系、提供升学咨询，不会提供给无关的第三方。", "入力した情報は、知日音楽および知日塾の担当者からの連絡と進学相談のためにのみ利用され、関係のない第三者には提供されないことに同意します。")}</label></p>
 <p><button class="btn" type="submit">{L("提交", "送信する")}</button></p>
