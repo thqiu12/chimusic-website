@@ -163,7 +163,17 @@ SRC = {
 
 def story(L, u, s):
     secs = "".join(
-        f'<h2>{L(*h)}</h2>' + "".join(f"<p>{L(*para)}</p>" for para in paras) for h, paras in s["body"])
+        f'<h2 id="s{i}">{L(*h)}</h2>' + "".join(f"<p>{L(*para)}</p>" for para in paras) for i, (h, paras) in enumerate(s["body"], 1))
+    # 要点卡（唱片内页说明的样子）：只有经验谈有
+    liner = ""
+    if s.get("facts"):
+        liner = f'<dl class="liner" aria-label="{L("要点", "ポイント")}">' + "".join(
+            f"<div><dt>{L(kz, kj)}</dt><dd>{L(vz, vj)}</dd></div>" for kz, kj, vz, vj in s["facts"]) + "</dl>"
+    # 目录：小节有 4 个以上才放
+    toc = ""
+    if len(s["body"]) >= 4:
+        toc = (f'<nav class="toc" aria-label="{L("本文目录", "目次")}"><p class="k">{L("TRACKLIST｜目录", "TRACKLIST｜目次")}</p><ol>' + "".join(
+            f'<li><a href="#s{i}">{L(*h)}</a></li>' for i, (h, _) in enumerate(s["body"], 1)) + "</ol></nav>")
     more_guides = ""
     if any(g is s for g in GUIDES):  # 指南内页底部先列其他指南，方便接着读
         more_guides = f'''<section class="sec bd"><div class="wrap">
@@ -174,7 +184,7 @@ def story(L, u, s):
     return f'''
 <section class="sec"><div class="wrap"><article class="story">
 <p class="meta"><span>{L(*s["tag"])}</span><span>{L(*s["schools"])}</span><time datetime="{s["date"]}">{s["date"]}</time></p>
-{secs}
+{liner}{toc}{secs}
 <p class="src">{L(*SRC[s.get("from", "wechat")])}</p>
 </article></div></section>
 {more_guides}<section class="sec bd"><div class="wrap">
@@ -205,20 +215,47 @@ def stories_index(L, u):
 </div></section>'''
 
 
-def lineup(L, u, n=None):
+# 讲座的时间、地点和内容（来源：公众号的活动预告）。只在「现场与师资」页显示。键是 LINEUP 里的标题。
+LINEUP_MORE = {
+    "中村月子：想做 Producer？": ("2024 年 8 月 11 日 · 线下 · 限 10 人 · 面向塾生。讲从艺人出道到做 Producer 的从业历程，适合对音乐制作、编曲、流行演唱感兴趣的同学。",
+                          "2024年8月11日・対面・定員10名・塾生向け。アーティストとしてのデビューからプロデューサーになるまでの歩みを聞く回。音楽制作、編曲、ポップスボーカルに関心のある人向け。"),
+    "Maki Liu × Devout Wang：音乐市场要什么人": ("2024 年 7 月 6 日 · 高田马场校区 102 教室 · 线下 · 面向塾生。内容：日本音乐行业的最新动向、在日音乐生的专业选择建议、各行业的人才需求画像、现场自由提问。",
+                                        "2024年7月6日・高田馬場校102教室・対面・塾生向け。内容：日本の音楽業界の最新動向、専攻選びのアドバイス、各業界が求める人材像、質疑応答。"),
+    "考上洗足 Media Art，我做对了什么": ("2024 年 9 月 13 日 · 高田马场校区 1F · 线下 · 面向塾生。两位在读前辈讲专业概况、过去问、小论文和面试准备。",
+                               "2024年9月13日・高田馬場校1F・対面・塾生向け。在学中の先輩2名が、コースの概要、過去問、小論文、面接準備について話しました。"),
+}
+
+
+def lineup(L, u, n=None, more=False):
     def head(zh, ja):
         # 有站内内页的讲座，标题直接链接过去
         if "Media Art" in zh:
             return f'<a href="{u("stories/senzoku-media-arts")}">{L(zh, ja)} →</a>'
         return L(zh, ja)
     return '<ul class="lineup">' + "".join(
-        f'<li><small>{L(kz, kj)}</small><b>{head(hz, hj)}</b><p class="mu">{L(sz, sj)}</p></li>'
+        f'<li><small>{L(kz, kj)}</small><b>{head(hz, hj)}</b><p class="mu">{L(sz, sj)}</p>'
+        + (f'<p class="dt">{L(*LINEUP_MORE[hz])}</p>' if more and hz in LINEUP_MORE else "") + "</li>"
         for kz, kj, hz, hj, sz, sj in LINEUP[:n]) + "</ul>"
 
 
 def charts(L):
+    top = SCHOOLS_TOTAL[0][2]
     return '<ol class="charts">' + "".join(
-        f'<li><i>{i:02d}</i><span>{L(zh, ja)}</span><span>{n}</span></li>' for i, (zh, ja, n) in enumerate(SCHOOLS_TOTAL, 1)) + "</ol>"
+        f'<li style="--v:{n / top * 100:.1f}"><i>{i:02d}</i><span>{L(zh, ja)}</span><span>{n}</span></li>' for i, (zh, ja, n) in enumerate(SCHOOLS_TOTAL, 1)) + "</ol>"
+
+
+def bar_rows(L, rows):
+    """年度合格院校表格的行：每行带一条按人数比例的底色条。"""
+    top = max(n for _, _, n in rows)
+    return "".join(f'<tr style="--v:{n / top * 100:.1f}"><td>{L(zh, ja)}</td><td>{n}</td></tr>' for zh, ja, n in rows)
+
+
+def stack(L):
+    """2021—2026 年累计 341 人次的学历构成。"""
+    parts = [("大学院", "大学院", 178, "a"), ("学部", "学部", 149, "b"), ("专门学校", "専門学校", 14, "c")]
+    return (f'<div class="stack" role="img" aria-label="{L("累计合格 341 人次的构成：大学院 178、学部 149、专门学校 14", "累計延べ341名の内訳：大学院178、学部149、専門学校14")}">'
+            + "".join(f'<span class="{c}" style="flex:{n}"></span>' for _, _, n, c in parts) + "</div>"
+            + '<ul class="stack-k">' + "".join(f'<li class="{c}"><b>{n}</b>{L(zh, ja)}</li>' for zh, ja, n, c in parts) + "</ul>")
 
 
 def voices(L, n=None):
@@ -241,12 +278,31 @@ def campus(L):
     return '<ul class="pills">' + "".join(f'<li{" class=on" if on else ""}>{L(zh, ja)}</li>' for zh, ja, on in items) + "</ul>"
 
 
+# 服务内容。来源：公众号品牌介绍（升学咨询规划、专业课程辅导、研究计划书个别指导、作品集 / 曲目、面试指导、就职支援、日语学习、海外生活支持）。
+SERVICES = [
+    ("升学咨询与规划", "進学相談とプランニング", "学部、大学院的选校和时间安排", "学部・大学院の志望校選びとスケジュール"),
+    ("专业课辅导", "専門レッスン", "音乐制作、作曲、演奏、演唱和理论课", "音楽制作、作曲、演奏、歌唱、音楽理論"),
+    ("作品集和曲目", "作品集・演奏曲", "原创作品指导，可在校内录音", "オリジナル作品の指導、校内での録音"),
+    ("研究计划书", "研究計画書", "一对一指导，从定题到日语表达", "テーマ設定から日本語の表現まで個別に指導"),
+    ("面试指导", "面接指導", "模拟面试和各校的提问重点", "模擬面接と、各大学の質問の傾向"),
+    ("日语", "日本語", "JLPT、EJU 留考日语和口语", "JLPT、EJU日本語、会話"),
+    ("就职支援", "就職支援", "就业说明会、行业岗位和项目对接", "キャリア説明会、業界の仕事・プロジェクトの紹介"),
+    ("在日生活支持", "日本での生活サポート", "初到日本的生活问题有老师帮忙", "来日直後の生活面も講師がサポート"),
+]
+
+
 # ---------- 页面 ----------
 
 def home(L, u):
     return f'''
 <div class="ticker" aria-hidden="true"><div class="tk"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span><span>●</span></div><div class="tk"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span><span>●</span></div></div>
 <section class="sec"><div class="wrap">{stats(L)}</div></section>
+
+<section class="sec tight bd" id="about"><div class="wrap split">
+<div><p class="k">SIDE A｜ABOUT</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("从第一次咨询，<br>到入学以后。", "最初の相談から、<br>入学のその先まで。")}</h2>
+<p class="lead mu">{L("知日音乐（CHIMUSIC）是知日塾旗下面向留学生的音乐教育品牌，本部在东京高田马场。为目标留学日本的音乐生提供下面这些支持。", "知日音楽（CHIMUSIC）は、知日塾が運営する留学生のための音楽教育ブランドです。本部は東京・高田馬場。日本の音楽大学を目指す学生を、次の内容で支えます。")}</p></div>
+<ol class="svc w2">{"".join(f"<li><b>{L(a, b)}</b><span>{L(c, d)}</span></li>" for a, b, c, d in SERVICES)}</ol>
+</div></section>
 
 <section class="sec tight" id="flow"><div class="wrap">
 {_sh(L, "Session", "备考流程：一条工程做到底", "受験準備の流れ", f'<a class="more" href="{u("course")}">{L("课程详情 →", "コース詳細 →")}</a>')}
@@ -274,7 +330,7 @@ def home(L, u):
 <div><h2><span class="d" lang="en" style="font-size:clamp(40px,6vw,84px);display:block">Lineup</span></h2>
 <p style="margin-top:18px;font-size:22px;font-weight:900;line-height:1.5">{L("希望每位热爱音乐的同学，都能有学上、有饭吃。", "音楽が好きなすべての学生が、学び、音楽で生きていけるように。")}</p>
 <p class="mu" style="margin-top:12px">{L("长期和日本及海外音乐产业一线的音乐人、制作人合作。讲座、现场交流、行业岗位和项目对接，帮你从“学音乐”走到“进入音乐行业”。", "日本と海外の音楽業界の第一線で活動するミュージシャン・プロデューサーと継続的に連携。講座、交流会、業界の仕事やプロジェクトの紹介を通じて、「音楽を学ぶ」から「音楽業界で働く」までを支えます。")}</p>
-<img src="{u("static/img/vinyl.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区里的黑胶唱机和唱片", "校舎にあるレコードプレーヤーとレコード")}" style="margin-top:28px;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover">
+<img src="{u("static/img/vinyl.webp", raw=True)}" srcset="{u("static/img/vinyl-800.webp", raw=True)} 800w, {u("static/img/vinyl.webp", raw=True)} 1280w" sizes="(max-width:760px) 100vw, 40vw" width="1280" height="853" loading="lazy" alt="{L("校区里的黑胶唱机和唱片", "校舎にあるレコードプレーヤーとレコード")}" style="margin-top:28px;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover">
 </div>
 <div class="w2">{lineup(L, u, 4)}<a class="more" href="{u("sessions")}" style="margin-top:16px">{L("全部现场与师资 →", "イベントと講師を見る →")}</a></div>
 </div></section>
@@ -290,12 +346,27 @@ def home(L, u):
 {voices(L, 3)}
 </div></section>
 
-<div class="photos"><figure><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的 YAMAHA 调音台和麦克风", "校舎のYAMAHAミキサーとマイク")}"><figcaption aria-hidden="true">{L("MIX｜调音台", "MIX｜ミキサー")}</figcaption></figure><figure><img src="{u("static/img/keys.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("校区的双层电子键盘", "校舎の2段キーボード")}"><figcaption aria-hidden="true">{L("KEYS｜双层键盘", "KEYS｜2段キーボード")}</figcaption></figure><figure><img src="{u("static/img/window.webp", raw=True)}" width="1280" height="960" loading="lazy" alt="{L("贴着 CHIMUSIC 标志的校区玻璃窗", "CHIMUSICのロゴが入った校舎の窓")}"><figcaption aria-hidden="true">{L("ENTRANCE｜校区入口", "ENTRANCE｜校舎入口")}</figcaption></figure></div>
+<div class="photos"><figure><img src="{u("static/img/mixer.webp", raw=True)}" srcset="{u("static/img/mixer-800.webp", raw=True)} 800w, {u("static/img/mixer.webp", raw=True)} 1280w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw" width="1280" height="853" loading="lazy" alt="{L("校区的 YAMAHA 调音台和麦克风", "校舎のYAMAHAミキサーとマイク")}"><figcaption aria-hidden="true">{L("MIX｜调音台", "MIX｜ミキサー")}</figcaption></figure><figure><img src="{u("static/img/keys.webp", raw=True)}" srcset="{u("static/img/keys-800.webp", raw=True)} 800w, {u("static/img/keys.webp", raw=True)} 1280w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw" width="1280" height="853" loading="lazy" alt="{L("校区的双层电子键盘", "校舎の2段キーボード")}"><figcaption aria-hidden="true">{L("KEYS｜双层键盘", "KEYS｜2段キーボード")}</figcaption></figure><figure><img src="{u("static/img/window.webp", raw=True)}" srcset="{u("static/img/window-800.webp", raw=True)} 800w, {u("static/img/window.webp", raw=True)} 1280w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw" width="1280" height="960" loading="lazy" alt="{L("贴着 CHIMUSIC 标志的校区玻璃窗", "CHIMUSICのロゴが入った校舎の窓")}"><figcaption aria-hidden="true">{L("ENTRANCE｜校区入口", "ENTRANCE｜校舎入口")}</figcaption></figure></div>
 
 <section class="sec bd"><div class="wrap split">
 <h2><span class="d" lang="en" style="font-size:clamp(40px,6vw,84px);display:block">On tour</span><span style="display:block;margin-top:12px;font-size:22px;font-weight:900">{L("中日校区", "日本・中国の校舎")}</span></h2>
 <div class="w2">{campus(L)}<a class="more" href="{u("studio")}" style="margin-top:16px">{L("录音棚与校区 →", "スタジオと校舎 →")}</a></div>
 </div></section>'''
+
+
+MAJOR_LINKS = [
+    ("音乐制作 / 作曲", "音楽制作／作曲", "三个报考方向，各校看作品集的重点", "3つの方向と、各大学が作品集で見るポイント", "music-production-three-directions"),
+    ("爵士流行", "ジャズ・ポップス", "三所大学院的日语要求和考试内容", "3つの大学院の日本語要件と試験内容", "jazz-majors"),
+    ("音乐教育", "音楽教育", "和国内有什么不同、考什么、哪些学校可以报", "中国との違い、試験内容、受験できる大学", "music-education"),
+    ("艺术管理", "アートマネジメント", "不会乐器也能考", "楽器が弾けなくても受験できる", "arts-management"),
+    ("音乐治疗", "音楽療法", "学什么、考什么", "学ぶ内容と受験の準備", "music-therapy"),
+    ("没有音乐基础", "音楽経験がない方へ", "三所音大不考实技的新设专业", "実技試験のない3つの新設コース", "new-majors-without-performance-exam"),
+]
+
+
+def majors_links(L, u):
+    return "".join(f'<li><a href="{u("guide/" + slug)}"><b>{L(zh, ja)}</b><span>{L(dz, dj)}</span><i aria-hidden="true">→</i></a></li>'
+                   for zh, ja, dz, dj, slug in MAJOR_LINKS)
 
 
 def course(L, u):
@@ -338,17 +409,22 @@ def course(L, u):
 <section class="sec"><div class="wrap split">
 <div><p class="k">MAJORS</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("覆盖的专业方向", "対応する専攻")}</h2>
 <p class="lead mu">{L("音乐制作 / 作曲、音乐教育、爵士流行、钢琴 / 打击乐、艺术管理、声乐 / 音乐剧。", "音楽制作／作曲、音楽教育、ジャズ・ポップス、ピアノ／打楽器、アートマネジメント、声楽／ミュージカル。")}</p>
-<a class="more" href="{u("guide/new-majors-without-performance-exam")}" style="margin-top:12px">{L("没有音乐基础？看三个不考实技的新专业 →", "音楽経験がない方へ：実技試験のない新設コース →")}</a></div>
+</div>
 <div class="w2">{meters(L)}<p class="mu sm" style="margin-top:12px">{L("2025 年度合格专业占比（%）。", "2025年度 合格専攻の割合（%）。")}</p></div>
+</div>
+<div class="wrap" style="margin-top:56px">
+<p class="k">READ MORE</p>
+<ul class="mj">{majors_links(L, u)}</ul>
 </div></section>'''
 
 
 def results(L, u):
-    rows = "".join(f"<tr><td>{L(zh, ja)}</td><td>{n}</td></tr>" for zh, ja, n in SCHOOLS_2025)
-    rows24 = "".join(f"<tr><td>{L(zh, ja)}</td><td>{n}</td></tr>" for zh, ja, n in SCHOOLS_2024)
+    rows = bar_rows(L, SCHOOLS_2025)
+    rows24 = bar_rows(L, SCHOOLS_2024)
     return f'''
 <section class="sec"><div class="wrap">{stats(L)}
 <p class="mu" style="margin-top:28px">{L("2021—2026 年累计 341 人次：大学院 178、学部 149、专门学校 14（不完全统计）。2024 年度 83 份，2025 年度 109 份，合格率均为 95%。", "2021〜2026年の累計は延べ341名：大学院178、学部149、専門学校14（一部集計）。2024年度は83件、2025年度は109件で、合格率はいずれも95%です。")}</p>
+<div style="margin-top:28px;max-width:760px">{stack(L)}</div>
 </div></section>
 
 <section class="sec tight"><div class="wrap">
@@ -359,7 +435,7 @@ def results(L, u):
 <section class="sec panel"><div class="wrap split">
 <div class="w2">
 {_sh(L, "2025", "2025 年度合格院校", "2025年度 合格校")}
-<table class="tb"><thead><tr><th>{L("院校", "学校")}</th><th>{L("人数", "人数")}</th></tr></thead><tbody>{rows}</tbody></table>
+<table class="tb bar"><thead><tr><th>{L("院校", "学校")}</th><th>{L("人数", "人数")}</th></tr></thead><tbody>{rows}</tbody></table>
 <p class="mu sm" style="margin-top:12px">{L("统计期间 2024 年 4 月至 2025 年 3 月，共 109 份。", "集計期間：2024年4月〜2025年3月、計109件。")}</p>
 </div>
 <div>
@@ -375,7 +451,7 @@ def results(L, u):
 <section class="sec tight"><div class="wrap split">
 <div class="w2">
 {_sh(L, "2024", "2024 年度合格院校", "2024年度 合格校")}
-<table class="tb"><thead><tr><th>{L("院校", "学校")}</th><th>{L("人数", "人数")}</th></tr></thead><tbody>{rows24}</tbody></table>
+<table class="tb bar"><thead><tr><th>{L("院校", "学校")}</th><th>{L("人数", "人数")}</th></tr></thead><tbody>{rows24}</tbody></table>
 <p class="mu sm" style="margin-top:12px">{L("2024 年度共 83 份，合格率 95%。上表是主要院校，统计截止 2024 年 3 月 26 日。", "2024年度は計83件、合格率95%。上の表は主な合格校で、2024年3月26日時点の集計です。")}</p>
 </div>
 <div>
@@ -400,7 +476,8 @@ def sessions(L, u):
     return f'''
 <section class="sec"><div class="wrap">
 {_sh(L, "Lineup", "制作人现场与讲座", "プロデューサー講座・イベント")}
-{lineup(L, u)}
+{lineup(L, u, more=True)}
+<p class="mu sm" style="margin-top:16px">{L("讲座和说明会是面向塾生的活动，时间和内容以当期通知为准。", "講座・説明会は塾生向けのイベントです。日程と内容は各回の案内をご確認ください。")}</p>
 </div></section>
 
 <section class="sec panel"><div class="wrap">
@@ -415,6 +492,12 @@ def sessions(L, u):
 <p class="mu" style="margin-top:12px">{L("教授 DAW 基础、电子音乐作曲、流行作编曲与改编、音乐编程、音色设计、即兴伴奏等课程，教学经验 6 年以上。", "DAW基礎、電子音楽の作曲、ポップスの作編曲、音楽プログラミング、音色デザイン、即興伴奏などを担当。指導歴6年以上。")}</p></div>
 </div></section>
 
+<section class="sec bd"><div class="wrap split">
+<div><p class="k">DIRECTOR</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("Devout Wang · 知日音乐负责人", "Devout Wang・知日音楽 代表")}</h2></div>
+<div class="w2"><p>{L("音乐教育行业从业 10 年以上，艺术管理从业者、音乐经纪人，日本艺术管理学会会员。", "音楽教育の分野で10年以上の経験を持つ、アートマネジメントの実務家・音楽マネージャー。日本アートマネジメント学会会員。")}</p>
+<p class="mu" style="margin-top:12px">{L("关注艺术管理和传统音乐的发展，是传统音乐公益项目的发起人。在就业说明会上讲音乐生的专业选择和行业的人才需求。", "アートマネジメントと伝統音楽の振興に取り組み、伝統音楽の公益プロジェクトを立ち上げています。キャリア説明会では、専攻選びと業界が求める人材について話しています。")}</p></div>
+</div></section>
+
 <section class="sec paper"><div class="wrap split">
 <h2 style="font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.3">{L("不只考进去，<br>还要干这行。", "合格の先、<br>音楽を仕事にするまで。")}</h2>
 <div class="w2"><p style="font-size:18px">{L("在系统的音乐教育之外，通过行业导向的讲座、现场交流活动，以及音乐行业岗位与项目的推荐和对接，帮助学生理解真实的音乐工作场景。", "体系的な音楽教育に加えて、業界志向の講座や交流イベント、音楽業界の仕事・プロジェクトの紹介を通じて、実際の音楽の現場を理解できるよう支援します。")}</p></div>
@@ -424,7 +507,7 @@ def sessions(L, u):
 def studio(L, u):
     gear = "".join(f"<li>{g}</li>" for g in GEAR)
     return f'''
-<div class="photos"><figure><img src="{u("static/img/stage-clean.webp", raw=True)}" width="1280" height="597" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><figcaption aria-hidden="true">{L("STAGE｜舞台", "STAGE｜ステージ")}</figcaption></figure><figure><img src="{u("static/img/mixer.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><figcaption aria-hidden="true">{L("MIX｜调音台", "MIX｜ミキサー")}</figcaption></figure><figure><img src="{u("static/img/piano.webp", raw=True)}" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"><figcaption aria-hidden="true">{L("PRACTICE｜练琴", "PRACTICE｜練習")}</figcaption></figure></div>
+<div class="photos"><figure><img src="{u("static/img/stage-clean.webp", raw=True)}" srcset="{u("static/img/stage-clean-800.webp", raw=True)} 800w, {u("static/img/stage-clean.webp", raw=True)} 1280w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw" width="1280" height="597" fetchpriority="high" alt="{L("高田马场校区的舞台：三角钢琴、架子鼓和低音提琴", "高田馬場校のステージ：グランドピアノ、ドラム、コントラバス")}"><figcaption aria-hidden="true">{L("STAGE｜舞台", "STAGE｜ステージ")}</figcaption></figure><figure><img src="{u("static/img/mixer.webp", raw=True)}" srcset="{u("static/img/mixer-800.webp", raw=True)} 800w, {u("static/img/mixer.webp", raw=True)} 1280w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw" width="1280" height="853" loading="lazy" alt="{L("YAMAHA 调音台和麦克风", "YAMAHAミキサーとマイク")}"><figcaption aria-hidden="true">{L("MIX｜调音台", "MIX｜ミキサー")}</figcaption></figure><figure><img src="{u("static/img/piano.webp", raw=True)}" srcset="{u("static/img/piano-800.webp", raw=True)} 800w, {u("static/img/piano.webp", raw=True)} 1280w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw" width="1280" height="853" loading="lazy" alt="{L("学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する学生")}"><figcaption aria-hidden="true">{L("PRACTICE｜练琴", "PRACTICE｜練習")}</figcaption></figure></div>
 
 <section class="sec"><div class="wrap split">
 <div>{_sh(L, "Studio", "接近行业标准的环境", "業界標準に近い環境")}
