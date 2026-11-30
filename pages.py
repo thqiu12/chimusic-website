@@ -639,6 +639,10 @@ def lead_form(L):
 <section class="sec tight" id="form"><div class="wrap">
 {_sh(L, "Message", "留下联系方式，老师联系你", "連絡先を残す")}
 <form class="lead" data-endpoint="{LEAD_ENDPOINT}" data-site="chimusic" data-lang="{L("zh", "ja")}" novalidate>
+<fieldset class="who"><legend>{L("你是", "ご記入者")} <span class="optm">{L("选填", "任意")}</span></legend>
+<label><input type="radio" name="role" value="student"><span>{L("学生本人", "ご本人（学生）")}</span></label>
+<label><input type="radio" name="role" value="parent"><span>{L("家长", "保護者")}</span></label>
+</fieldset>
 <div class="row">
 <p><label for="lf-name">{L("称呼", "お名前")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-name" name="name" type="text" autocomplete="name" maxlength="40" required></p>
 <p><label for="lf-wechat">{L("微信号", "WeChat ID")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-wechat" name="wechat" type="text" autocomplete="off" maxlength="40" required></p>
@@ -656,6 +660,8 @@ def lead_form(L):
 <p class="consent"><input id="lf-consent" name="consent" type="checkbox" required><label for="lf-consent">{L("我同意：填写的信息只用于知日音乐和知日塾的老师与我联系、提供升学咨询，不会提供给无关的第三方。", "入力した情報は、知日音楽および知日塾の担当者からの連絡と進学相談のためにのみ利用され、関係のない第三者には提供されないことに同意します。")}</label></p>
 <p><button class="btn" type="submit">{L("提交", "送信する")}</button></p>
 <p class="status" role="status" aria-live="polite"
+ data-role-student="{L("填写人：学生本人", "記入者：ご本人（学生）")}"
+ data-role-parent="{L("填写人：家长", "記入者：保護者")}"
  data-need-name="{L("请填写称呼。", "お名前をご記入ください。")}"
  data-need-contact="{L("请填写微信号。", "WeChat IDをご記入ください。")}"
  data-need-consent="{L("请先勾选同意。", "同意にチェックを入れてください。")}"
