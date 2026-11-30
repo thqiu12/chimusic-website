@@ -82,8 +82,10 @@ TEACHER_PHOTOS = {
     "佐藤 ひろのすけ": "t-sato.webp", "斎藤 尚久": "t-saito.webp", "中野 正男": "t-nakano.webp",
     "多田 誠司": "t-tada.webp", "布川 俊樹": "t-fukawa.webp", "成田 佑一": "t-narita.webp",
     "DAISUKE": "t-daisuke.webp", "铃木 とも惠": "t-suzuki.webp", "的场 辰郎": "t-matoba.webp",
-    "酒井 健太郎": "t-sakai.webp",
+    "酒井 健太郎": "t-sakai.webp", "三村 奈々恵": "t-mimura.webp",
 }
+# 原图上有摄影师署名的，署名写进图片的 title
+TEACHER_PHOTO_CREDIT = {"三村 奈々恵": "© Yoshinori Kurosawa"}
 GEAR = ["Behringer X32 COMPACT / X32P", "Behringer S16 / S32", "Genelec 8020DPM", "YAMAHA PX3", "YAMAHA MG10XUF",
         "RME UCX", "Austrian Audio OC16", "Audio-Technica AT4050", "SONY CD900ST", "YAMAHA C3A"]
 VOICES = [
@@ -497,7 +499,8 @@ def sessions(L, u):
     def face(nz, nj):
         f = TEACHER_PHOTOS.get(nz)
         if f:
-            return f'<img class="tp" src="{u("static/img/" + f, raw=True)}" alt="{L(nz + " 老师的照片", nj + " 先生の写真")}" width="72" height="72" loading="lazy" decoding="async">'
+            cr = f' title="{TEACHER_PHOTO_CREDIT[nz]}"' if nz in TEACHER_PHOTO_CREDIT else ""
+            return f'<img class="tp" src="{u("static/img/" + f, raw=True)}" alt="{L(nz + " 老师的照片", nj + " 先生の写真")}" width="72" height="72" loading="lazy" decoding="async"{cr}>'
         return f'<span class="tp" aria-hidden="true">{L(nz, nj)[0]}</span>'
     tg = "".join(f'<li class="{fam(mz)}">{face(nz, nj)}<div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj in TEACHERS)
     cnt = {k: sum(1 for t in TEACHERS if fam(t[0]) == k) for k in "abcd"}
