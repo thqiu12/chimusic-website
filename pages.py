@@ -639,15 +639,15 @@ def lead_form(L):
 <section class="sec tight" id="form"><div class="wrap">
 {_sh(L, "Message", "留下联系方式，老师联系你", "連絡先を残す")}
 <form class="lead" data-endpoint="{LEAD_ENDPOINT}" data-site="chimusic" data-lang="{L("zh", "ja")}" novalidate>
-<fieldset class="who"><legend>{L("你是", "ご記入者")} <span class="optm">{L("选填", "任意")}</span></legend>
-<label><input type="radio" name="role" value="student"><span>{L("学生本人", "ご本人（学生）")}</span></label>
-<label><input type="radio" name="role" value="parent"><span>{L("家长", "保護者")}</span></label>
+<fieldset class="who"><legend>{L("你是", "ご記入者")} <span class="req">{L("必填", "必須")}</span></legend>
+<label><input type="radio" name="role" value="student" required><span>{L("学生本人", "ご本人（学生）")}</span></label>
+<label><input type="radio" name="role" value="parent" required><span>{L("家长", "保護者")}</span></label>
 </fieldset>
 <div class="row">
 <p><label for="lf-name">{L("称呼", "お名前")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-name" name="name" type="text" autocomplete="name" maxlength="40" required></p>
 <p><label for="lf-wechat">{L("微信号", "WeChat ID")} <span class="req">{L("必填", "必須")}</span></label><input id="lf-wechat" name="wechat" type="text" autocomplete="off" maxlength="40" required></p>
 </div>
-<p class="hint">{L("只填这两项就可以提交。老师用微信联系你，请填能搜到的微信号。", "この2項目だけで送信できます。WeChatでご連絡しますので、検索できるWeChat IDをご記入ください。")}</p>
+<p class="hint">{L("选好身份、填这两项就可以提交。老师用微信联系你，请填能搜到的微信号。", "ご記入者を選び、この2項目を入力すれば送信できます。WeChatでご連絡しますので、検索できるWeChat IDをご記入ください。")}</p>
 <details class="opt"><summary>{L("补充信息（选填）：方向、手机号、所在地、留言", "追加情報（任意）：専攻、電話番号、お住まい、メッセージ")}</summary>
 <div class="row">
 <p><label for="lf-interest">{L("想学的方向", "希望する専攻")}</label><select id="lf-interest" name="interest"><option value="">{L("不选", "選択しない")}</option>{interest}</select></p>
@@ -662,6 +662,7 @@ def lead_form(L):
 <p class="status" role="status" aria-live="polite"
  data-role-student="{L("填写人：学生本人", "記入者：ご本人（学生）")}"
  data-role-parent="{L("填写人：家长", "記入者：保護者")}"
+ data-need-role="{L("请选择你是学生本人还是家长。", "ご本人か保護者かをお選びください。")}"
  data-need-name="{L("请填写称呼。", "お名前をご記入ください。")}"
  data-need-contact="{L("请填写微信号。", "WeChat IDをご記入ください。")}"
  data-need-consent="{L("请先勾选同意。", "同意にチェックを入れてください。")}"
