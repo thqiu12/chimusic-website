@@ -407,3 +407,6 @@ ul,ol{list-style:none}
 .tgrid li div span{display:block}
 /* 「d」组和大标题字体类 .d 同名：把字体、行距、大小写改回正文的 */
 .tgrid .d,.tleg .d{font-family:inherit;font-weight:inherit;text-transform:none;line-height:inherit;letter-spacing:inherit}
+/* r20 师资分两组 */
+.tsub{font-size:18px;font-weight:900;margin:40px 0 16px}
+.tsub:first-of-type{margin-top:0}
