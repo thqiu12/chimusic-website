@@ -82,6 +82,16 @@ TEACHERS = [
     ("艺术管理", "アートマネジメント", "酒井 健太郎", "酒井 健太郎", "昭和音乐大学", "昭和音楽大学"),
     ("客座教授", "客員教授", "莱 孝之", "莱 孝之", "原国立音乐大学 · 桐朋学园大学", "元 国立音楽大学・桐朋学園大学"),
 ]
+# 知日音乐自己的老师（来源：知日塾官网 www.chinichi.com/teachers/ 的音乐组，照片同源；姓名沿用那边「姓 + 老师」的写法，
+# 海日娜在本站已用全名）。(方向中, 方向日, 姓名中, 姓名日, 学历中, 学历日, 照片)
+STAFF = [
+    ("作曲 · 音乐制作", "作曲・音楽制作", "海日娜", "海日娜", "桐朋学园大学 作曲专攻 博士 · 音乐教研组组长", "桐朋学園大学 作曲専攻 博士・音楽教務責任者", "s-hai.webp"),
+    ("艺术管理", "アートマネジメント", "王老师", "王先生", "昭和音乐大学 艺术管理 修士 · 知日音乐项目负责人", "昭和音楽大学 アートマネジメント 修士・知日音楽 責任者", "s-wang.webp"),
+    ("音乐音响设计", "音楽・音響デザイン", "李老师", "李先生", "东京艺术大学 修士", "東京藝術大学 修士", "s-li.webp"),
+    ("电子音乐制作", "電子音楽制作", "刘老师", "劉先生", "东京艺术大学 修士", "東京藝術大学 修士", "s-liu.webp"),
+    ("爵士", "ジャズ", "田嶋老师", "田嶋先生", "昭和音乐大学 爵士专攻 学士", "昭和音楽大学 ジャズ専攻 学士", "s-tajima.webp"),
+    ("爵士", "ジャズ", "崔老师", "崔先生", "昭和音乐大学 爵士专攻 学士", "昭和音楽大学 ジャズ専攻 学士", "s-cui.webp"),
+]
 # 老师头像（来源：知日音乐折页第 4 页，按折页上的姓名对应）。没有的显示姓氏首字。
 TEACHER_PHOTOS = {
     "夏田 昌和": "t-natsuda.webp", "野崎 勇喜夫": "t-nozaki.webp", "梅北 直昭": "t-umekita.webp",
@@ -511,6 +521,7 @@ def sessions(L, u):
             return f'<img class="tp" src="{u("static/img/" + f, raw=True)}" alt="{L(nz + " 老师的照片", nj + " 先生の写真")}" width="72" height="72" loading="lazy" decoding="async"{cr}>'
         return f'<span class="tp" aria-hidden="true">{L(nz, nj)[0]}</span>'
     tg = "".join(f'<li class="{fam(mz)}">{face(nz, nj)}<div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj in TEACHERS)
+    sg = "".join(f'<li class="{fam(mz)}"><img class="tp" src="{u("static/img/" + ph, raw=True)}" alt="{L(nz + "的照片", nj + "の写真")}" width="72" height="72" loading="lazy" decoding="async"><div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj, ph in STAFF)
     cnt = {k: sum(1 for t in TEACHERS if fam(t[0]) == k) for k in "abcd"}
     legend = "".join(f'<li class="{k}">{L(zh, ja)}<b>{cnt[k]}</b></li>' for k, zh, ja in [
         ("a", "作曲 · 音乐制作", "作曲・音楽制作"), ("b", "爵士", "ジャズ"), ("c", "声乐 · 流行演唱", "声楽・ポップスボーカル"), ("d", "钢琴 · 打击乐 · 其他", "ピアノ・打楽器・ほか")])
@@ -523,7 +534,10 @@ def sessions(L, u):
 
 <section class="sec panel"><div class="wrap">
 {_sh(L, "Faculty", "师资", "講師")}
-<p class="lead mu" style="margin:-16px 0 32px">{L("洗足、昭和、武藏野等音乐大学的老师和一线音乐人一对一指导。", "洗足・昭和・武蔵野などの音楽大学の教員と、第一線のミュージシャンが1対1で指導します。")}</p>
+<p class="lead mu" style="margin:-16px 0 32px">{L("知日音乐的老师，和洗足、昭和、武藏野等音乐大学的老师、一线音乐人一起授课，专业课一对一指导。", "知日音楽の講師と、洗足・昭和・武蔵野などの音楽大学の教員、第一線のミュージシャンが指導します。専門レッスンは1対1です。")}</p>
+<h3 class="tsub">{L("知日音乐的老师", "知日音楽の講師")}</h3>
+<ul class="tgrid">{sg}</ul>
+<h3 class="tsub">{L("音乐大学的老师和一线音乐人", "音楽大学の教員と第一線のミュージシャン")}</h3>
 <ul class="tleg">{legend}</ul>
 <ul class="tgrid">{tg}</ul>
 </div></section>
