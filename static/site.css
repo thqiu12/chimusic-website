@@ -293,6 +293,14 @@ ul,ol{list-style:none}
 .svc li:nth-child(4n+1)::before{color:var(--or)}.svc li:nth-child(4n+2)::before{color:var(--teal)}
 .svc b{font-weight:900;font-size:18px;line-height:1.4}
 .svc span{grid-column:2;font-size:14px;color:var(--mu)}
+/* r17：表单选填项折叠 */
+.lead .opt{margin-top:22px;border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.lead .opt summary{cursor:pointer;font-weight:700;font-size:15px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.lead .opt summary::-webkit-details-marker{display:none}
+.lead .opt summary::after{content:"+";font-family:var(--mono);color:var(--teal)}
+.lead .opt[open] summary::after{content:"−"}
+.lead .opt[open]{padding-bottom:18px}
+.lead .opt p:first-of-type{margin-top:6px}
 /* r15：指南分组、面包屑、师资着色 */
 .gt+.gt{margin-top:56px}
 .gt h3{display:flex;align-items:baseline;gap:14px;font-size:20px;font-weight:900;margin-bottom:14px}
