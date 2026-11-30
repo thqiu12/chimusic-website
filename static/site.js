@@ -52,6 +52,7 @@ function trail() {
     e.preventDefault();
     var f = form.elements;
     var name = f.name.value.trim(), wechat = f.wechat.value.trim(), phone = f.phone.value.trim();
+    if (!f.role.value) { say("needRole", true); form.querySelector("input[name=role]").focus(); return; }
     if (!name) { say("needName", true); f.name.focus(); return; }
     if (!wechat) { say("needContact", true); f.wechat.focus(); return; }
     if (!f.consent.checked) { say("needConsent", true); f.consent.focus(); return; }
