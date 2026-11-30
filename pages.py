@@ -82,6 +82,7 @@ TEACHERS = [
     ("艺术管理", "アートマネジメント", "酒井 健太郎", "酒井 健太郎", "昭和音乐大学", "昭和音楽大学"),
     ("客座教授", "客員教授", "莱 孝之", "莱 孝之", "原国立音乐大学 · 桐朋学园大学", "元 国立音楽大学・桐朋学園大学"),
 ]
+# 前两位（海日娜、王老师）是负责人，在师资页下方有带照片的单独介绍，列表里只放后四位。
 # 知日音乐自己的老师（来源：知日塾官网 www.chinichi.com/teachers/ 的音乐组，照片同源；姓名沿用那边「姓 + 老师」的写法，
 # 海日娜在本站已用全名）。(方向中, 方向日, 姓名中, 姓名日, 学历中, 学历日, 照片)
 STAFF = [
@@ -521,7 +522,7 @@ def sessions(L, u):
             return f'<img class="tp" src="{u("static/img/" + f, raw=True)}" alt="{L(nz + " 老师的照片", nj + " 先生の写真")}" width="72" height="72" loading="lazy" decoding="async"{cr}>'
         return f'<span class="tp" aria-hidden="true">{L(nz, nj)[0]}</span>'
     tg = "".join(f'<li class="{fam(mz)}">{face(nz, nj)}<div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj in TEACHERS)
-    sg = "".join(f'<li class="{fam(mz)}"><img class="tp" src="{u("static/img/" + ph, raw=True)}" alt="{L(nz + "的照片", nj + "の写真")}" width="72" height="72" loading="lazy" decoding="async"><div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj, ph in STAFF)
+    sg = "".join(f'<li class="{fam(mz)}"><img class="tp" src="{u("static/img/" + ph, raw=True)}" alt="{L(nz + "的照片", nj + "の写真")}" width="72" height="72" loading="lazy" decoding="async"><div><small>{L(mz, mj)}</small><b>{L(nz, nj)}</b><span>{L(az, aj)}</span></div></li>' for mz, mj, nz, nj, az, aj, ph in STAFF[2:])
     cnt = {k: sum(1 for t in TEACHERS if fam(t[0]) == k) for k in "abcd"}
     legend = "".join(f'<li class="{k}">{L(zh, ja)}<b>{cnt[k]}</b></li>' for k, zh, ja in [
         ("a", "作曲 · 音乐制作", "作曲・音楽制作"), ("b", "爵士", "ジャズ"), ("c", "声乐 · 流行演唱", "声楽・ポップスボーカル"), ("d", "钢琴 · 打击乐 · 其他", "ピアノ・打楽器・ほか")])
@@ -543,14 +544,14 @@ def sessions(L, u):
 </div></section>
 
 <section class="sec"><div class="wrap split">
-<div><p class="k">HEAD OF MUSIC</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("海日娜 · 音乐教研组负责人", "海日娜・音楽教務責任者")}</h2></div>
+<div><img class="lp" src="{u("static/img/s-hai.webp", raw=True)}" alt="{L("海日娜的照片", "海日娜の写真")}" width="96" height="96" loading="lazy" decoding="async"><p class="k">HEAD OF MUSIC</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("海日娜 · 音乐教研组负责人", "海日娜・音楽教務責任者")}</h2></div>
 <div class="w2"><p>{L("洗足学园音乐大学 音响设计 修士，桐朋学园大学 博士。青年作曲家。", "洗足学園音楽大学 音響デザイン（修士）、桐朋学園大学（博士）。作曲家。")}</p>
 <p class="mu" style="margin-top:12px">{L("教授 DAW 基础、电子音乐作曲、流行作编曲与改编、音乐编程、音色设计、即兴伴奏等课程，教学经验 6 年以上。", "DAW基礎、電子音楽の作曲、ポップスの作編曲、音楽プログラミング、音色デザイン、即興伴奏などを担当。指導歴6年以上。")}</p></div>
 </div></section>
 
 <section class="sec bd"><div class="wrap split">
-<div><p class="k">DIRECTOR</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("Devout Wang · 知日音乐负责人", "Devout Wang・知日音楽 代表")}</h2></div>
-<div class="w2"><p>{L("音乐教育行业从业 10 年以上，艺术管理从业者、音乐经纪人，日本艺术管理学会会员。", "音楽教育の分野で10年以上の経験を持つ、アートマネジメントの実務家・音楽マネージャー。日本アートマネジメント学会会員。")}</p>
+<div><img class="lp" src="{u("static/img/s-wang.webp", raw=True)}" alt="{L("王老师的照片", "王先生の写真")}" width="96" height="96" loading="lazy" decoding="async"><p class="k">DIRECTOR</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("王老师（Devout Wang）· 知日音乐负责人", "王先生（Devout Wang）・知日音楽 代表")}</h2></div>
+<div class="w2"><p>{L("昭和音乐大学 艺术管理 修士。音乐教育行业从业 10 年以上，艺术管理从业者、音乐经纪人，日本艺术管理学会会员。", "昭和音楽大学 アートマネジメント（修士）。音楽教育の分野で10年以上の経験を持つ、アートマネジメントの実務家・音楽マネージャー。日本アートマネジメント学会会員。")}</p>
 <p class="mu" style="margin-top:12px">{L("关注艺术管理和传统音乐的发展，是传统音乐公益项目的发起人。在就业说明会上讲音乐生的专业选择和行业的人才需求。", "アートマネジメントと伝統音楽の振興に取り組み、伝統音楽の公益プロジェクトを立ち上げています。キャリア説明会では、専攻選びと業界が求める人材について話しています。")}</p></div>
 </div></section>
 
