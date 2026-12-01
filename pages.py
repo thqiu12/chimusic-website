@@ -370,6 +370,12 @@ def home(L, u):
 {live_band(L, u)}
 </section>
 
+<section class="sec bd" id="partners"><div class="wrap">
+{_sh(L, "Official", "和音乐大学的合作", "音楽大学との連携")}
+<p class="lead mu" style="margin:-16px 0 32px">{L("和各音乐大学官方的合作与活动。每一项都有当时公开发布的记录或现场照片。", "各音楽大学との公式な連携と行事です。いずれも当時の告知記事や現場の写真が残っています。")}</p>
+{partners(L, u)}
+</div></section>
+
 <section class="sec tight bd" id="about"><div class="wrap split">
 <div><p class="k">SIDE A｜ABOUT</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("从第一次咨询，<br>到入学以后。", "最初の相談から、<br>入学のその先まで。")}</h2>
 <p class="lead mu">{L("知日音乐（CHIMUSIC）是知日塾旗下面向留学生的音乐教育品牌，本部在东京高田马场。为目标留学日本的音乐生提供下面这些支持。", "知日音楽（CHIMUSIC）は、知日塾が運営する留学生のための音楽教育ブランドです。本部は東京・高田馬場。日本の音楽大学を目指す学生を、次の内容で支えます。")}</p></div>
@@ -611,6 +617,51 @@ def live_band(L, u):
             + fig(_ev_img(L, u, "senzoku", 2, "洗足学园音乐大学 校方面试指导讲座", "洗足学園音楽大学 面接指導講座", sz), "LECTURE｜音大老师面试指导", "LECTURE｜音大教員の面接指導")
             + fig(_ev_img(L, u, "ocsenzoku", 1, "洗足学园音乐大学 开放校园", "洗足学園音楽大学 オープンキャンパス", sz), "OPEN CAMPUS｜老师带队看学校", "OPEN CAMPUS｜講師と大学見学")
             + '</div>')
+
+
+# 和音乐大学的官方合作与活动。只写有公开记录的事实；link 是当时发布的公众号原文（没有原文的留空，链到活动现场）。
+# 出处：武藏野、桐朋 = 知日塾日本留学公众号 2023-05-16、2023-05-31；东京音乐大学 = 知日音乐公众号 2024-06-01；
+# 洗足和各校 2025—2026 年的活动 = 王悦颖 2026-12-01 提供的拍摄素材；昭和 2025 年合作沿用常见问题里已有的表述。
+PARTNERS = [
+    ("ocmusashino", "武藏野音乐大学", "武蔵野音楽大学", "2023 年起 · 官方合作", "2023年〜・公式提携",
+     "2023 年，武藏野音乐大学与知日教育集团及旗下的知日塾、知日音乐正式达成官方合作。此后每年有知日音乐专场的开放校园，由老师带队参加。",
+     "2023年、武蔵野音楽大学と知日教育グループ（知日塾・知日音楽）が公式に提携。以降、毎年のオープンキャンパスに知日音楽の専用枠があり、講師が引率しています。",
+     "https://mp.weixin.qq.com/s?__biz=MzIxMTQwOTMwMA==&mid=2247771777&idx=1&sn=9b80b98f536dbb7bc00312af9cc24e22&chksm=975b267aa02caf6caed26c3a598c66ab6c287b0899f6cd12c78ab6ef76aeb4cb81eb9b8a0ac9"),
+    ("daisuke", "昭和音乐大学", "昭和音楽大学", "2025 年起 · 合作", "2025年〜・提携",
+     "2025 年达成合作。昭和音乐大学的教授来高田马场校区上公开课和大师课，老师每年带队参加开放校园。",
+     "2025年に提携。昭和音楽大学の教授が高田馬場校で特別レッスンやマスタークラスを行い、毎年のオープンキャンパスには講師が引率しています。",
+     ""),
+    ("senzoku", "洗足学园音乐大学", "洗足学園音楽大学", "2026 年 · 校方讲座", "2026年・大学教員による講座",
+     "2026 年，洗足学园音乐大学的四位老师为知日音乐的学生做面试指导讲座，分作曲、爵士、音乐制作、音乐教育四场；另办有考前说明会。",
+     "2026年、洗足学園音楽大学の教員4名が、知日音楽の受講生に向けて面接指導講座を実施（作曲・ジャズ・音楽制作・音楽教育）。入試前の説明会も開いています。",
+     ""),
+    ("tcm", "东京音乐大学", "東京音楽大学", "2024 年起 · 报考说明会", "2024年〜・入試説明会",
+     "2024 年 6 月举办东京音乐大学报考说明会（知日音乐专场，线上），由大学入试课的招生负责人讲解入试；2026 年 6 月在高田马场校区再次举办说明会。",
+     "2024年6月、東京音楽大学の入試説明会（知日音楽向け・オンライン）を開催し、大学の入試課の担当者が入試を解説。2026年6月には高田馬場校でも説明会を行いました。",
+     "https://mp.weixin.qq.com/s?__biz=Mzk0MTUzNjI0NA==&mid=2247501361&idx=1&sn=9862a5c9e06b8258989bf6733a50da54&chksm=c2d260aaf5a5e9bcd81c8d6468f077da4986675928ce21311a72915a66b728f87e8a5ceaad66"),
+    ("", "桐朋学园大学", "桐朋学園大学", "2023 年 · 开放校园", "2023年・オープンキャンパス",
+     "2023 年 5 月的开放校园，桐朋学园大学入试科的招生负责人全程陪同知日音乐的学生参观并答疑。",
+     "2023年5月のオープンキャンパスでは、桐朋学園大学の入試担当者が知日音楽の受講生に同行し、質問に答えました。",
+     "https://mp.weixin.qq.com/s?__biz=MzIxMTQwOTMwMA==&mid=2247761968&idx=1&sn=8141ab6acd2f202f2f42bac37ed6dd9b&chksm=975b40cba02cc9dd5cd35ecb04e9d403c60cd19305ad2303f8a3a7a24eea970dff415f975200"),
+]
+
+
+def partners(L, u):
+    out = []
+    for k, nz, nj, tz, tj, dz, dj, link in PARTNERS:
+        if k:
+            b = "static/img/ev-%s-1" % k
+            pic = (f'<img src="{u(b + ".webp", raw=True)}" srcset="{u(b + "-600.webp", raw=True)} 600w, {u(b + ".webp", raw=True)} 1200w" '
+                   f'sizes="(max-width:600px) 100vw, (max-width:1000px) 50vw, 20vw" width="1200" height="800" loading="lazy" decoding="async" '
+                   f'alt="{L("和" + nz + "的活动现场", nj + "とのイベントの様子")}">')
+        else:
+            pic = f'<div class="ptx" aria-hidden="true">{L(nz, nj)}</div>'
+        if link:
+            a = f'<a class="rm" href="{link}" target="_blank" rel="noopener">{L("看当时发布的原文（公众号）→", "当時の告知記事（WeChat・中国語）→")}</a>'
+        else:
+            a = f'<a class="rm" href="{u("sessions")}#report">{L("看活动现场 →", "イベントの様子を見る →")}</a>'
+        out.append(f'<article>{pic}<p class="k">{L(tz, tj)}</p><h3>{L(nz, nj)}</h3><p class="mu sm">{L(dz, dj)}</p>{a}</article>')
+    return '<div class="pts">' + "".join(out) + '</div>'
 
 
 def sessions(L, u):
