@@ -552,6 +552,30 @@ def results(L, u):
 </div></section>'''
 
 
+# 活动现场照片（王悦颖 2026-12-01 提供的拍摄素材；日期取自相机拍摄时间，只写到月）
+EVENTS = [
+    ("live", "乐队演出", "バンドライブ", "2024 年 5 月 · 东京的 live house", "2024年5月・東京のライブハウス"),
+    ("game", "游戏配乐大师课", "ゲーム音楽マスタークラス", "2026 年 1 月 · 高田马场校区 · 讲师：水上老师", "2026年1月・高田馬場校・講師：水上先生"),
+    ("daisuke", "昭和音乐大学 DAISUKE 教授公开课", "昭和音楽大学 DAISUKE教授の特別レッスン", "2025 年 5 月 · 高田马场校区", "2025年5月・高田馬場校"),
+    ("senzoku", "洗足学园音乐大学 校方面试指导讲座", "洗足学園音楽大学 教員による面接指導講座", "2026 年 10 月 · 作曲（清水昭夫老师）、爵士（山田拓児老师）、音乐制作（森威功老师）、音乐教育（佐藤昌弘老师）分场指导", "2026年10月・作曲（清水昭夫先生）、ジャズ（山田拓児先生）、音楽制作（森威功先生）、音楽教育（佐藤昌弘先生）の4分野"),
+    ("docs", "热门院校出愿材料系列讲座", "人気校の出願書類対策講座", "2026 年 8 月 · 高田马场校区", "2026年8月・高田馬場校"),
+    ("ocsenzoku", "洗足学园音乐大学 开放校园", "洗足学園音楽大学 オープンキャンパス", "2026 年 8 月 · 老师带队 · 录音棚和音响体验", "2026年8月・講師が引率・スタジオと音響の体験"),
+    ("ocmusashino", "武藏野音乐大学 开放校园", "武蔵野音楽大学 オープンキャンパス", "2026 年 9 月 · 老师带队 · 校区和录音设施参观", "2026年9月・講師が引率・キャンパスと録音設備の見学"),
+    ("ocshowa", "昭和音乐大学 开放校园", "昭和音楽大学 オープンキャンパス", "2026 年 7 月 · 老师带队 · 学校说明会和音乐厅参观", "2026年7月・講師が引率・大学説明会とホール見学"),
+]
+
+
+def events(L, u):
+    def img(k, i, tz, tj):
+        b = "static/img/ev-%s-%d" % (k, i)
+        return (f'<img src="{u(b + ".webp", raw=True)}" srcset="{u(b + "-600.webp", raw=True)} 600w, {u(b + ".webp", raw=True)} 1200w" '
+                f'sizes="(max-width:760px) 34vw, 17vw" width="1200" height="800" loading="lazy" decoding="async" '
+                f'alt="{L(tz + "的现场照片 " + str(i), tj + "の写真 " + str(i))}">')
+    return '<div class="evs">' + "".join(
+        f'<article><div class="ev3">{"".join(img(k, i, tz, tj) for i in (1, 2, 3))}</div><h3>{L(tz, tj)}</h3><p class="mu sm">{L(dz, dj)}</p></article>'
+        for k, tz, tj, dz, dj in EVENTS) + '</div>'
+
+
 def sessions(L, u):
     def fam(m):
         return "a" if ("作曲" in m or "制作" in m) else "b" if "爵士" in m else "c" if ("声乐" in m or "演唱" in m) else "d"
@@ -571,6 +595,12 @@ def sessions(L, u):
 {_sh(L, "Lineup", "制作人现场与讲座", "プロデューサー講座・イベント")}
 {lineup(L, u, more=True)}
 <p class="mu sm" style="margin-top:16px">{L("讲座和说明会是面向塾生的活动，时间和内容以当期通知为准。", "講座・説明会は塾生向けのイベントです。日程と内容は各回の案内をご確認ください。")}</p>
+</div></section>
+
+<section class="sec bd" id="report"><div class="wrap">
+{_sh(L, "Report", "活动现场", "イベントレポート")}
+<p class="lead mu" style="margin:-16px 0 32px">{L("大师课、音乐大学老师的讲座、演出，还有老师带队去的开放校园。下面是近几年的现场照片。", "マスタークラス、音楽大学の先生による講座、ライブ、講師が引率するオープンキャンパス。ここ数年の様子です。")}</p>
+{events(L, u)}
 </div></section>
 
 <section class="sec panel" id="faculty"><div class="wrap">
