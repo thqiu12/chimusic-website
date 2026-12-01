@@ -364,6 +364,12 @@ def home(L, u):
 <div class="ticker" aria-hidden="true"><div class="tk"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span><span>●</span></div><div class="tk"><span>{L("音乐制作 / 作曲", "音楽制作／作曲")}</span><span>●</span><span>{L("爵士流行", "ジャズ・ポップス")}</span><span>●</span><span>{L("音响设计", "音響デザイン")}</span><span>●</span><span>{L("声乐 / 音乐剧", "声楽／ミュージカル")}</span><span>●</span><span>{L("艺术管理", "アートマネジメント")}</span><span>●</span><span>{L("音乐教育", "音楽教育")}</span><span>●</span></div></div>
 <section class="sec"><div class="wrap">{stats(L)}</div></section>
 
+<section class="sec tight" id="live"><div class="wrap">
+{_sh(L, "On stage", "不只在教室里", "教室の外でも", f'<a class="more" href="{u("sessions")}#report">{L("看全部活动现场 →", "イベントの様子を見る →")}</a>')}
+</div>
+{live_band(L, u)}
+</section>
+
 <section class="sec tight bd" id="about"><div class="wrap split">
 <div><p class="k">SIDE A｜ABOUT</p><h2 style="margin-top:12px;font-size:clamp(28px,3.6vw,46px);font-weight:900;line-height:1.25">{L("从第一次咨询，<br>到入学以后。", "最初の相談から、<br>入学のその先まで。")}</h2>
 <p class="lead mu">{L("知日音乐（CHIMUSIC）是知日塾旗下面向留学生的音乐教育品牌，本部在东京高田马场。为目标留学日本的音乐生提供下面这些支持。", "知日音楽（CHIMUSIC）は、知日塾が運営する留学生のための音楽教育ブランドです。本部は東京・高田馬場。日本の音楽大学を目指す学生を、次の内容で支えます。")}</p></div>
@@ -565,15 +571,44 @@ EVENTS = [
 ]
 
 
+EVENT_VIDEOS = {"live", "daisuke"}
+
+
+def _ev_img(L, u, k, i, tz, tj, sizes):
+    b = "static/img/ev-%s-%d" % (k, i)
+    return (f'<img src="{u(b + ".webp", raw=True)}" srcset="{u(b + "-600.webp", raw=True)} 600w, {u(b + ".webp", raw=True)} 1200w" '
+            f'sizes="{sizes}" width="1200" height="800" loading="lazy" decoding="async" '
+            f'alt="{L(tz + "的现场照片 " + str(i), tj + "の写真 " + str(i))}">')
+
+
+def _ev_video(L, u, k, tz, tj):
+    return (f'<video class="av" muted loop playsinline preload="none" width="960" height="540" poster="{u("static/img/evv-" + k + ".webp", raw=True)}" '
+            f'data-src="{u("static/video/ev-" + k + ".mp4", raw=True)}" aria-label="{L(tz + "的现场短片（无声）", tj + "の映像（音声なし）")}"></video>')
+
+
 def events(L, u):
-    def img(k, i, tz, tj):
-        b = "static/img/ev-%s-%d" % (k, i)
-        return (f'<img src="{u(b + ".webp", raw=True)}" srcset="{u(b + "-600.webp", raw=True)} 600w, {u(b + ".webp", raw=True)} 1200w" '
-                f'sizes="(max-width:760px) 34vw, 17vw" width="1200" height="800" loading="lazy" decoding="async" '
-                f'alt="{L(tz + "的现场照片 " + str(i), tj + "の写真 " + str(i))}">')
-    return '<div class="evs">' + "".join(
-        f'<article><div class="ev3">{"".join(img(k, i, tz, tj) for i in (1, 2, 3))}</div><h3>{L(tz, tj)}</h3><p class="mu sm">{L(dz, dj)}</p></article>'
-        for k, tz, tj, dz, dj in EVENTS) + '</div>'
+    out = []
+    for k, tz, tj, dz, dj in EVENTS:
+        big = "(max-width:760px) 66vw, 33vw"; small = "(max-width:760px) 33vw, 17vw"
+        if k in EVENT_VIDEOS:
+            media = _ev_video(L, u, k, tz, tj) + _ev_img(L, u, k, 1, tz, tj, small) + _ev_img(L, u, k, 2, tz, tj, small)
+        else:
+            media = _ev_img(L, u, k, 1, tz, tj, big) + _ev_img(L, u, k, 2, tz, tj, small) + _ev_img(L, u, k, 3, tz, tj, small)
+        out.append(f'<article><div class="ev3">{media}</div><h3>{L(tz, tj)}</h3><p class="mu sm">{L(dz, dj)}</p></article>')
+    return '<div class="evs">' + "".join(out) + '</div>'
+
+
+def live_band(L, u):
+    """首页的现场板块：一条演出短片 + 三张大图"""
+    def fig(inner, cz, cj):
+        return f'<figure>{inner}<figcaption aria-hidden="true">{L(cz, cj)}</figcaption></figure>'
+    sz = "(max-width:600px) 100vw, (max-width:900px) 50vw, 25vw"
+    return ('<div class="photos lb">'
+            + fig(_ev_video(L, u, "live", "乐队演出", "バンドライブ"), "LIVE｜乐队演出", "LIVE｜バンドライブ")
+            + fig(_ev_img(L, u, "game", 2, "游戏配乐大师课", "ゲーム音楽マスタークラス", sz), "MASTER CLASS｜游戏配乐大师课", "MASTER CLASS｜ゲーム音楽")
+            + fig(_ev_img(L, u, "senzoku", 2, "洗足学园音乐大学 校方面试指导讲座", "洗足学園音楽大学 面接指導講座", sz), "LECTURE｜音大老师面试指导", "LECTURE｜音大教員の面接指導")
+            + fig(_ev_img(L, u, "ocsenzoku", 1, "洗足学园音乐大学 开放校园", "洗足学園音楽大学 オープンキャンパス", sz), "OPEN CAMPUS｜老师带队看学校", "OPEN CAMPUS｜講師と大学見学")
+            + '</div>')
 
 
 def sessions(L, u):

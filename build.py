@@ -173,10 +173,11 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
 
     if slug == "":
-        head_extra += (f'<link rel="preload" as="image" href="{u("static/img/live-hero-m.webp", raw=True)}" media="(max-width:760px)" fetchpriority="high">\n'
-                       f'<link rel="preload" as="image" href="{u("static/img/live-hero.webp", raw=True)}" imagesrcset="{u("static/img/live-hero-800.webp", raw=True)} 800w, {u("static/img/live-hero.webp", raw=True)} 1600w" imagesizes="100vw" media="(min-width:761px)" fetchpriority="high">\n')
+        head_extra += (f'<link rel="preload" as="image" href="{u("static/img/live-hero2-m.webp", raw=True)}" media="(max-width:760px)" fetchpriority="high">\n'
+                       f'<link rel="preload" as="image" href="{u("static/img/live-hero2.webp", raw=True)}" imagesrcset="{u("static/img/live-hero2-800.webp", raw=True)} 800w, {u("static/img/live-hero2.webp", raw=True)} 1600w" imagesizes="100vw" media="(min-width:761px)" fetchpriority="high">\n')
         top = f'''<section class="hero">
-<picture><source media="(max-width:760px)" srcset="{u("static/img/live-hero-m.webp", raw=True)}" width="640" height="1080"><img src="{u("static/img/live-hero.webp", raw=True)}" srcset="{u("static/img/live-hero-800.webp", raw=True)} 800w, {u("static/img/live-hero.webp", raw=True)} 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="{L("live house 的舞台：逆光里的乐队和观众的背影", "ライブハウスのステージ：逆光の中のバンドと観客の後ろ姿")}"></picture>
+<picture><source media="(max-width:760px)" srcset="{u("static/img/live-hero2-m.webp", raw=True)}" width="640" height="1080"><img src="{u("static/img/live-hero2.webp", raw=True)}" srcset="{u("static/img/live-hero2-800.webp", raw=True)} 800w, {u("static/img/live-hero2.webp", raw=True)} 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="{L("live house 舞台上的乐队演出：萨克斯、键盘、贝斯和鼓", "ライブハウスのステージで演奏するバンド：サックス、キーボード、ベース、ドラム")}"></picture>
+<video class="hv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{u("static/video/hero.mp4", raw=True)}" data-src-m="{u("static/video/hero-m.mp4", raw=True)}"></video>
 {header(L, u, lang, slug, nav, False)}
 <div class="hero-in"><p class="d" lang="en">Beats<br>never chill.</p>
 <div class="hero-row"><h1>{L("流行音乐、音乐制作、作曲。面向留学生的日本音乐大学升学塾，在东京高田马场。", "ポップス、音楽制作、作曲。留学生のための音楽大学受験塾。東京・高田馬場。")}</h1>
