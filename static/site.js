@@ -92,3 +92,15 @@ function trail() {
       });
   });
 })();
+
+/* 视频：首屏在页面加载完后才取，其余滚到才取；系统设了减少动态效果或省流量就不播 */
+(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,sd=navigator.connection&&navigator.connection.saveData;
+  if(rm||sd)return;
+  var h=document.querySelector('video.hv');
+  if(h){var go=function(){h.src=innerWidth<=760?h.dataset.srcM:h.dataset.src;h.addEventListener('playing',function(){h.classList.add('on')},{once:true});var p=h.play();if(p&&p.catch)p.catch(function(){})};
+    if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300)})}
+  if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.3});
+  Array.prototype.forEach.call(document.querySelectorAll('video.av'),function(v){io.observe(v)});
+})();
