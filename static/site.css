@@ -453,5 +453,5 @@ ul,ol{list-style:none}
 .pts .k{margin-top:14px}
 .pts h3{margin-top:6px;font-size:20px;font-weight:800;line-height:1.35}
 .pts p.mu{margin-top:8px;flex:1}
-.pts .rm{display:inline-block;margin-top:12px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.pts .rm{display:block;margin-top:10px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 @media(min-width:1100px){.pts{grid-template-columns:repeat(5,1fr)}}
