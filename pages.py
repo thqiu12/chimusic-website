@@ -217,6 +217,14 @@ def story(L, u, s):
     if s.get("facts"):
         liner = f'<dl class="liner" aria-label="{L("要点", "ポイント")}">' + "".join(
             f"<div><dt>{L(kz, kj)}</dt><dd>{L(vz, vj)}</dd></div>" for kz, kj, vz, vj in s["facts"]) + "</dl>"
+    # 照片：出自公众号原文里学生本人的照片
+    photos = ""
+    if s.get("photos"):
+        rd = s.get("photos_round")
+        w, h = (400, 400) if rd else (900, 600)
+        photos = (f'<figure class="sph{" rd" if rd else ""} n{len(s["photos"])}">' + "".join(
+            f'<img src="{u("static/img/" + f + ".webp", raw=True)}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{L(az, aj)}">' for f, az, aj in s["photos"])
+            + f'<figcaption>{L("照片出自公众号原文。", "写真はWeChat公式アカウントの記事より。")}</figcaption></figure>')
     # 目录：小节有 4 个以上才放
     toc = ""
     if len(s["body"]) >= 4:
@@ -232,7 +240,7 @@ def story(L, u, s):
     return f'''
 <section class="sec"><div class="wrap"><article class="story">
 <p class="meta"><span>{L(*s["tag"])}</span><span>{L(*s["schools"])}</span><time datetime="{s["date"]}">{s["date"]}</time></p>
-{liner}{toc}{secs}
+{liner}{photos}{toc}{secs}
 <p class="src">{L(*SRC[s.get("from", "wechat")])}</p>
 </article></div></section>
 {more_guides}<section class="sec bd"><div class="wrap">
