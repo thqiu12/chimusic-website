@@ -280,6 +280,13 @@ def main():
 
     # ---- 检查 ----
     errors = []
+    # 合格经验谈每篇都要有照片（2026-12-02 定的规矩：纯文字看着太干）
+    for s in stories.STORIES:
+        if not s.get("photos"):
+            errors.append(f"经验谈 {s['slug']} 没有照片：在 photos 里放 1 到 3 张学生本人的照片")
+        for f, *_ in s.get("photos", []):
+            if not (ROOT / "static/img" / (f + ".webp")).exists():
+                errors.append(f"经验谈 {s['slug']} 的照片文件不存在：{f}.webp")
     zh = {s for (l, s) in built if l == "zh"}
     ja = {s for (l, s) in built if l == "ja"}
     if zh != ja:
