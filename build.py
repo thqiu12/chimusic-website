@@ -206,6 +206,8 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
 
     if slug == "":
+        # 站长平台的所有权验证标签（公开的验证码，删掉会失去验证）
+        head_extra += '<meta name="google-site-verification" content="2JCfnUkkel_meZPlVgn7YEiCwSsahhXpa6Is2ePPcdw">\n'
         head_extra += (f'<link rel="preload" as="image" href="{u("static/img/live-hero3-m.webp", raw=True)}" media="(max-width:760px)" fetchpriority="high">\n'
                        f'<link rel="preload" as="image" href="{u("static/img/live-hero3.webp", raw=True)}" imagesrcset="{u("static/img/live-hero3-800.webp", raw=True)} 800w, {u("static/img/live-hero3.webp", raw=True)} 1600w" imagesizes="100vw" media="(min-width:761px)" fetchpriority="high">\n')
         top = f'''<section class="hero">
