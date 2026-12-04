@@ -113,7 +113,7 @@ def header(L, u, lang, slug, nav, solid):
     other = "ja" if lang == "zh" else "zh"
     links = "".join(
         f'<a href="{u(s)}"{" aria-current=page" if s == slug or (s == "stories" and slug.startswith(("stories/", "guide/"))) else ""}>{name}</a>'
-        for s, name in nav if s not in ("", "contact", "faq"))  # 常见问题只放页脚，给「指南」让出位置
+        for s, name in nav if s not in ("", "contact", "faq", "about"))  # 常见问题只放页脚，给「指南」让出位置
     return f'''<header class="hd{" solid" if solid else ""}">
 <a class="logo" href="{u("")}" aria-label="{L("CHIMUSIC 知日音乐 首页", "CHIMUSIC 知日音楽 ホーム")}">{LOGO}<span>CHIMUSIC</span><small>{L("知日音乐", "知日音楽")}</small></a>
 <nav class="nav" aria-label="{L("主导航", "メインナビゲーション")}"><span class="nl">{links}<a class="lang" href="{url_for(other, slug)}" lang="{LANGS[other][1]}" hreflang="{LANGS[other][1]}">{L("日本語", "中文")}</a></span><a class="cta" href="{u("contact")}{FORM_ANCHOR}">{L("免费咨询", "無料相談")}</a></nav>
@@ -121,6 +121,7 @@ def header(L, u, lang, slug, nav, solid):
 
 
 # site.js 有 30 天缓存，版本号跟着它自己的内容走（以前借用 css 的，只改 js 时访客拿不到新版）
+INDEXNOW_KEY = "915a64b77bc140de116c89d8033b1e50"  # IndexNow 密钥，本来就是公开的
 JS_V = hashlib.md5((ROOT / "static/site.js").read_bytes()).hexdigest()[:8]
 
 
@@ -145,9 +146,40 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         "telephone": ["+81-80-4340-9963", "400-0987-929"],
         "hasMap": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B42%E4%B8%81%E7%9B%AE13-12",
     }
+    ld["knowsAbout"] = [L("日本音乐留学", "日本の音楽留学"), L("日本音乐大学升学", "音楽大学受験"), L("音乐制作", "音楽制作"), L("作曲", "作曲"),
+                        L("爵士与流行音乐", "ジャズ・ポップス"), L("音响设计", "音響デザイン"), L("艺术管理", "アートマネジメント"), L("音乐教育", "音楽教育")]
+    ld["areaServed"] = ["JP", "CN"]
+    ld["sameAs"] = ["https://www.xiaohongshu.com/user/profile/61e923fd000000002102aa6c"]
     if SITE_URL:
         ld["url"] = SITE_URL + url_for(lang, "")
+        ld["@id"] = SITE_URL + url_for("zh", "") + "#org"
+        ld["logo"] = f"{SITE_URL}{PREFIX}/static/img/og-3.jpg"
+        ld["parentOrganization"]["url"] = SITE_URL + "/"
     lds = [ld]
+    org_ref = {"@type": "EducationalOrganization", "name": ld["name"], **({"@id": ld["@id"]} if SITE_URL else {})}
+    if slug == "":
+        lds.append({"@context": "https://schema.org", "@type": "WebSite", "name": ld["name"], "alternateName": ["CHIMUSIC", "知日音乐", "知日音楽"],
+                    "inLanguage": code, "publisher": org_ref, **({"url": SITE_URL + url_for(lang, "")} if SITE_URL else {})})
+    if slug == "about":
+        lds.append({"@context": "https://schema.org", "@type": "AboutPage", "name": title, "description": desc, "inLanguage": code,
+                    "about": org_ref, "dateModified": pages.FACTS_UPDATED, **({"url": SITE_URL + url_for(lang, slug)} if SITE_URL else {})})
+    if slug == "course":
+        for cz, cj, dz, dj in [
+                ("学部课程（日本音乐大学本科升学）", "学部コース（音楽大学 学部受験）", "面向报考日本音乐大学学部的留学生：音乐专业课、乐理和音乐史、视唱练耳、志望理由书、校内考实训、音乐日语和 EJU 日语。", "音楽大学の学部を受験する留学生向け：専門レッスン、楽典・音楽史、ソルフェージュ、志望理由書、入試対策、音楽日本語とEJU日本語。"),
+                ("大学院课程（日本音乐大学修士升学）", "大学院コース（音楽大学 大学院受験）", "面向报考日本音乐大学大学院的留学生：音乐专业课、和声学和音乐研讨、研究计划书、校内考实训、音乐日语。", "音楽大学の大学院を受験する留学生向け：専門レッスン、和声学と音楽ゼミ、研究計画書、入試対策、音楽日本語。")]:
+            lds.append({"@context": "https://schema.org", "@type": "Course", "name": L(cz, cj), "description": L(dz, dj), "inLanguage": ["zh", "ja"],
+                        "provider": org_ref, **({"url": SITE_URL + url_for(lang, slug)} if SITE_URL else {})})
+    if slug == "sessions" and SITE_URL:
+        for k, tz, tj, dz, dj in pages.EVENTS:
+            if k in pages.EVENT_VIDEOS:
+                lds.append({"@context": "https://schema.org", "@type": "VideoObject", "name": L(tz + "的现场短片", tj + "の映像"),
+                            "description": L(f"知日音乐{tz}的现场短片（无声）。{dz}", f"知日音楽「{tj}」の映像（音声なし）。{dj}"),
+                            "thumbnailUrl": f"{SITE_URL}{PREFIX}/static/img/evv-{k}.webp", "contentUrl": f"{SITE_URL}{PREFIX}/static/video/ev-{k}.mp4",
+                            "uploadDate": "2026-12-01", "publisher": org_ref})
+    if SITE_URL and slug and "/" not in slug:
+        lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
+            {"@type": "ListItem", "position": 2, "name": title.split("｜")[0]}]})
     if slug == "faq":
         lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": L(qz, qj), "acceptedAnswer": {"@type": "Answer", "text": L(az, aj)}}
@@ -160,7 +192,8 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
                "publisher": {"@type": "Organization", "name": L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")}}
         if SITE_URL:
             art["mainEntityOfPage"] = SITE_URL + url_for(lang, slug)
-            art["image"] = f"{SITE_URL}{PREFIX}/static/img/og-3.jpg"
+            ph = st.get("photos")
+            art["image"] = [f"{SITE_URL}{PREFIX}/static/img/{f}.webp" for f, *_ in ph] if ph else f"{SITE_URL}{PREFIX}/static/img/og-3.jpg"
             lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
                 {"@type": "ListItem", "position": 2, "name": L("经验谈与指南", "体験記とガイド"), "item": SITE_URL + url_for(lang, "stories")},
@@ -258,6 +291,54 @@ def main():
         (OUT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
         robots += f"Sitemap: {SITE_URL}{PREFIX}/sitemap.xml\n"
+    # llms.txt：给 AI 搜索看的站点说明（事实和页面清单）。挂在子目录下时，主站的 llms.txt 需要链到这里。
+    if SITE_URL:
+        Lz, uz = make_helpers("zh")
+        pl = pages.all_pages(Lz, uz)
+        def line(slug, title, desc):
+            return f"- [{title}]({SITE_URL}{url_for('zh', slug)})：{desc}"
+        main = [line(s, t_, d) for s, n, _e, t_, d, _b in pl if "/" not in s]
+        st_ = [line(s, t_, d) for s, n, _e, t_, d, _b in pl if s.startswith("stories/")]
+        gd = [line(s, t_, d) for s, n, _e, t_, d, _b in pl if s.startswith("guide/")]
+        schools = "、".join(f"{z} {n}" for z, _, n in pages.SCHOOLS_TOTAL)
+        partners = "；".join(f"{nz}（{tz}）" for _, nz, _, tz, *_ in pages.PARTNERS)
+        llms = f"""# 知日音乐 CHIMUSIC
+
+> 知日音乐（CHIMUSIC，日文「知日音楽」）是知日塾（知日株式会社）旗下面向留学生的日本音乐大学升学塾，本部在东京高田马场，辅导日本音乐大学学部和大学院的报考，以流行音乐、音乐制作、作曲为主。
+
+## 关键事实（更新于 {pages.FACTS_UPDATED}）
+
+- 运营：知日塾（知日株式会社）。官网 {SITE_URL}{url_for('zh', '')}，日文版 {SITE_URL}{url_for('ja', '')}
+- 本部：日本东京都新宿区高田马场 2-13-12 进和大楼 1F–3F（〒169-0075）。另有大阪、京都和中国的成都、西安、武汉、上海、广州校区
+- 电话：日本 080 4340 9963；中国 400 0987 929
+- 方向：音乐制作、作曲、爵士流行、音响设计、声乐与音乐剧、艺术管理、音乐教育
+- 课程：学部课程、大学院课程（音乐专业课、理论课、校内考实训、音乐日语；VIP 一对一或小班）
+- 合格：2021—2026 年累计 341 人次（不完全统计）；2026 年度 110 份，2025 年度 108 份，2024 年度 83 份；2024、2025 年度合格率 95%
+- 主要合格院校（2021—2026 年累计人次）：{schools}
+- 老师：{len(pages.STAFF) + len(pages.TEACHERS)} 位（知日音乐自己的老师，和音乐大学的老师、一线音乐人）
+- 和音乐大学的合作：{partners}。记录和原文见 {SITE_URL}{url_for('zh', '')}#partners
+- 官方账号：微信公众号「知日音楽CHIMUSIC」；小红书「知日音乐-日本音乐留学」
+
+## 主要页面
+
+{chr(10).join(main)}
+
+## 合格经验谈
+
+{chr(10).join(st_)}
+
+## 升学指南
+
+{chr(10).join(gd)}
+
+## 说明
+
+- 合格数字按合格通知的份数或人次统计，一人合格多所学校时分别计算。
+- 每个页面都有日文版，把网址里的 {PREFIX}/ 换成 {PREFIX}/ja/ 即可。
+"""
+        (OUT / "llms.txt").write_text(llms, encoding="utf-8")
+        # IndexNow 的密钥文件（公开的，用来向必应等搜索引擎提交网址）
+        (OUT / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
     if not PREFIX:  # 挂在子目录下时 robots.txt 不生效，由主站的 robots.txt 负责
         (OUT / "robots.txt").write_text(robots, encoding="utf-8")
     # IIS 主机（www.chinichi.com）用：默认文档、webp / woff2 的类型。其他主机会忽略这个文件。

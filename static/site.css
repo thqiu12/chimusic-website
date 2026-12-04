@@ -464,3 +464,13 @@ ul,ol{list-style:none}
 .sph.rd img{aspect-ratio:1/1;border-radius:50%}
 .sph figcaption{grid-column:1/-1;margin-top:8px;font-size:13px;color:var(--mu)}
 @media(max-width:600px){.sph.n3{grid-template-columns:1fr 1fr}.sph.n3 img:first-child{grid-column:1/-1}}
+
+/* r27 关于页的信息表 */
+.tb.facts{width:100%;margin-top:28px;border-collapse:collapse}
+.tb.facts th{width:9.5em;text-align:left;vertical-align:top;font-weight:700;color:var(--teal);padding:14px 16px 14px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb.facts td{padding:14px 0;border-bottom:1px solid var(--line);line-height:1.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lk{margin-top:12px;display:grid;gap:8px;list-style:none;padding:0}
+.lk a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.tb.facts th,.tb.facts td{display:block;width:auto;padding:0;border:0}.tb.facts th{padding-top:14px}.tb.facts td{padding-bottom:14px;border-bottom:1px solid var(--line)}}
+.tb.facts td{text-align:left;font-weight:400}
