@@ -249,16 +249,22 @@ def story(L, u, s):
     more_guides = ""
     if s["slug"] in STORY_GUIDES:  # 经验谈内页底部列和这篇有关的指南
         more_guides = f'''<section class="sec bd"><div class="wrap">
-{_sh(L, "Guide", "相关的升学指南", "関連する進学ガイド", f'<a class="more" href="{u("stories")}">{L("全部 →", "すべて見る →")}</a>')}
+{_sh(L, "Guide", "相关的升学指南", "関連する進学ガイド", f'<a class="more" href="{u("guide")}">{L(f"全部 {len(GUIDES)} 篇 →", f"全{len(GUIDES)}本を見る →")}</a>')}
 {guide_list(L, u, only=STORY_GUIDES[s["slug"]])}
 </div></section>
 '''
-    if any(g is s for g in GUIDES):  # 指南内页底部先列其他指南，方便接着读
+    if any(g is s for g in GUIDES):  # 指南内页底部先列其他指南：同一主题的排前面，不够 4 篇再用新的补
         more_guides = f'''<section class="sec bd"><div class="wrap">
-{_sh(L, "Guide", "其他升学指南", "ほかの進学ガイド", f'<a class="more" href="{u("stories")}">{L("全部 →", "すべて見る →")}</a>')}
-{guide_list(L, u, n=4, skip=s["slug"])}
+{_sh(L, "Guide", "其他升学指南", "ほかの進学ガイド", f'<a class="more" href="{u("guide")}">{L(f"全部 {len(GUIDES)} 篇 →", f"全{len(GUIDES)}本を見る →")}</a>')}
+{guide_list(L, u, n=4, skip=s["slug"], first=next(ss for *_, ss in GUIDE_TOPICS if s["slug"] in ss))}
 </div></section>
 '''
+        if s["slug"] in GUIDE_PHOTOS:  # 指南配一张自己活动或校区的照片，图注写清楚照片是什么
+            f, big, az, aj, cz, cj = GUIDE_PHOTOS[s["slug"]]
+            small, w, h = (f + "-600", 1200, 800) if f.startswith("ev-") else (f + "-800", 1280, 853)
+            photos = (f'<figure class="sph n1"><img src="{u("static/img/" + f + ".webp", raw=True)}" srcset="{u("static/img/" + small + ".webp", raw=True)} {small.rsplit("-", 1)[1]}w, {u("static/img/" + f + ".webp", raw=True)} {w}w" '
+                      f'sizes="(max-width:620px) 100vw, 560px" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{L(az, aj)}">'
+                      f'<figcaption>{L(cz, cj)}{" " if big else ""}{f'<a href="{u("sessions")}#report">{L("更多活动现场 →", "イベントの様子をもっと見る →")}</a>' if big else ""}</figcaption></figure>')
     return f'''
 <section class="sec"><div class="wrap"><article class="story">
 <p class="meta"><span>{L(*s["tag"])}</span><span>{L(*s["schools"])}</span><time datetime="{s["date"]}">{s["date"]}</time></p>
@@ -281,14 +287,53 @@ GUIDE_TOPICS = [
 assert sorted(s for *_, ss in GUIDE_TOPICS for s in ss) == sorted(g["slug"] for g in GUIDES)
 
 
-def guide_list(L, u, n=None, skip=None, only=None):
-    """升学指南列表，新的在前。n 限制条数，skip 排除当前这篇，only 只列这些 slug。"""
+# 指南内页的配图：自己活动或校区的照片（都已在「现场与师资」「录音棚与校区」页用过）。
+# (文件名, 是否活动照片, 图片说明 中/日, 图注 中/日)。没有合适照片的指南不配，不用无关的图凑。
+GUIDE_PHOTOS = {
+    "interview": ("ev-senzoku-1", True, "洗足学园音乐大学的老师在面试指导讲座上讲解", "面接指導講座で話す洗足学園音楽大学の教員",
+                  "2026 年 10 月，洗足学园音乐大学的老师到知日音乐做面试指导讲座。", "2026年10月、洗足学園音楽大学の教員を招いた面接指導講座。"),
+    "application-steps": ("ev-docs-1", True, "学生在教室里听出愿材料讲座", "教室で出願書類の講座を受ける受講生",
+                          "2026 年 8 月，高田马场校区的出愿材料系列讲座。", "2026年8月、高田馬場校での出願書類対策講座。"),
+    "music-production-three-directions": ("ev-ocsenzoku-1", True, "洗足学园音乐大学的录音棚控制室：大型调音台和监听音箱", "洗足学園音楽大学のスタジオのコントロールルーム。大型ミキシングコンソールとモニタースピーカー",
+                                          "2026 年 8 月，老师带学生参加洗足学园音乐大学的开放校园时参观的录音棚。", "2026年8月、講師の引率で参加した洗足学園音楽大学のオープンキャンパスで見学したスタジオ。"),
+    "new-majors-without-performance-exam": ("ev-ocsenzoku-2", True, "音响体验用的电脑屏幕和音频设备", "音響体験で使われたパソコン画面とオーディオ機材",
+                                            "2026 年 8 月，洗足学园音乐大学开放校园的音响体验。", "2026年8月、洗足学園音楽大学オープンキャンパスの音響体験。"),
+    "schools-by-type": ("ev-ocshowa-2", True, "学生在教室里听昭和音乐大学的学校说明会", "教室で昭和音楽大学の大学説明会を聞く受講生",
+                        "2026 年 7 月，老师带学生参加昭和音乐大学开放校园的学校说明会。", "2026年7月、講師の引率で参加した昭和音楽大学オープンキャンパスの大学説明会。"),
+    "music-majors-in-japan": ("ev-ocmusashino-1", True, "武藏野音乐大学的校名牌", "武蔵野音楽大学の校名プレート",
+                              "2026 年 9 月，老师带学生参加武藏野音乐大学的开放校园。", "2026年9月、講師の引率で参加した武蔵野音楽大学のオープンキャンパス。"),
+    "jazz-majors": ("ev-live-1", True, "live house 舞台上吹萨克斯的演奏者", "ライブハウスのステージでサックスを吹く奏者",
+                    "2024 年 5 月，东京 live house 的乐队演出。", "2024年5月、東京のライブハウスでのバンドライブ。"),
+    "entrance-exam-subjects": ("piano", False, "学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する受講生",
+                               "高田马场校区的琴房。", "高田馬場校の練習室。"),
+    "tokyo-music-map": ("vinyl", False, "校区里的黑胶唱机和唱片", "校舎にあるレコードプレーヤーとレコード",
+                        "高田马场校区里的黑胶唱机和唱片。", "高田馬場校にあるレコードプレーヤーとレコード。"),
+}
+assert all(k in {g["slug"] for g in GUIDES} for k in GUIDE_PHOTOS)
+
+
+def guide_list(L, u, n=None, skip=None, only=None, first=(), lead=False):
+    """升学指南列表，新的在前。n 限制条数，skip 排除当前这篇，only 只列这些 slug，first 里的排最前，lead 带上导语。"""
     gs = [g for g in sorted(GUIDES, key=lambda g: g["date"], reverse=True) if g["slug"] != skip and (only is None or g["slug"] in only)]
+    gs.sort(key=lambda g: g["slug"] not in first)  # 稳定排序：同一组内仍然新的在前
     # 曲目表样式：左边曲序号，右边发布年月
     return '<ul class="lineup tl">' + "".join(
-        f'<li><i aria-hidden="true">{i:02d}</i><div><small>{L(*g["tag"])}</small><b><a href="{u("guide/" + g["slug"])}">{L(*g["title"])} →</a></b><p class="mu">{L(*g["schools"])}</p></div>'
+        f'<li><i aria-hidden="true">{i:02d}</i><div><small>{L(*g["tag"])}</small><b><a href="{u("guide/" + g["slug"])}">{L(*g["title"])} →</a></b><p class="mu">{L(*g["schools"])}</p>{f'<p class="dt">{L(*g["lead"])}</p>' if lead else ""}</div>'
         f'<time datetime="{g["date"]}">{g["date"][:7].replace("-", ".")}</time></li>'
         for i, g in enumerate(gs[:n], 1)) + "</ul>"
+
+
+def guides_index(L, u):
+    """升学指南总览：按主题分组，每篇带导语。"""
+    return f'''
+<section class="sec"><div class="wrap">
+{"".join(f'<div class="gt"><h2><span class="d" lang="en">{en}</span>{L(zh, ja)}<i>{len(ss)}</i></h2>{guide_list(L, u, only=ss, lead=True)}</div>' for en, zh, ja, ss in GUIDE_TOPICS)}
+<p class="src">{L("各篇里的大学名、专业名和考试内容按发布时的资料整理，报考前请以各校官网的最新募集要项为准。", "各記事の大学名・コース名・試験内容は公開時点の資料にもとづいています。出願の際は各大学の最新の募集要項をご確認ください。")}</p>
+</div></section>
+<section class="sec bd"><div class="wrap">
+{_sh(L, "New Releases", "合格经验谈", "合格体験記", f'<a class="more" href="{u("stories")}">{L("全部 →", "すべて見る →")}</a>')}
+{releases(L, u)}
+</div></section>'''
 
 
 def stories_index(L, u):
@@ -298,7 +343,7 @@ def stories_index(L, u):
 {releases(L, u)}
 </div></section>
 <section class="sec bd"><div class="wrap">
-{_sh(L, "Guide", "升学指南", "進学ガイド", f'<span class="mu sm">{L(f"共 {len(GUIDES)} 篇", f"全{len(GUIDES)}本")}</span>')}
+{_sh(L, "Guide", "升学指南", "進学ガイド", f'<a class="more" href="{u("guide")}">{L(f"共 {len(GUIDES)} 篇，看带简介的总览 →", f"全{len(GUIDES)}本・概要つきの一覧 →")}</a>')}
 {"".join(f'<div class="gt"><h3><span class="d" lang="en">{en}</span>{L(zh, ja)}<i>{len(ss)}</i></h3>{guide_list(L, u, only=ss)}</div>' for en, zh, ja, ss in GUIDE_TOPICS)}
 </div></section>'''
 
@@ -424,7 +469,7 @@ def home(L, u):
 </div></section>
 
 <section class="sec tight" id="guide"><div class="wrap">
-{_sh(L, "Guide", "升学指南", "進学ガイド", f'<a class="more" href="{u("stories")}">{L("全部指南 →", "すべてのガイド →")}</a>')}
+{_sh(L, "Guide", "升学指南", "進学ガイド", f'<a class="more" href="{u("guide")}">{L("全部指南 →", "すべてのガイド →")}</a>')}
 {guide_list(L, u, n=4)}
 </div></section>
 
@@ -1014,6 +1059,9 @@ def all_pages(L, u):
         ("guide/" + g["slug"], "", "Guide", L(*g["title"]) + L("｜升学指南", "｜進学ガイド"), L(*g["lead"]), story(L, u, g))
         for g in GUIDES
     ] + [
+        ("guide", "", "Guide", L("日本音乐留学升学指南｜选专业、选校、入试和面试", "日本の音大留学 進学ガイド｜専攻選び・大学選び・入試・面接"),
+         L(f"知日音乐整理的 {len(GUIDES)} 篇日本音乐留学指南：音乐制作、爵士、音乐教育、音乐治疗、艺术管理等专业怎么选，可以报哪些大学，入试考什么，面试怎么准备，以及东京的音乐生活。",
+           f"知日音楽がまとめた日本の音大留学ガイド{len(GUIDES)}本。音楽制作、ジャズ、音楽教育、音楽療法、アートマネジメントなどの専攻選び、受験できる大学、入試の内容、面接の準備、東京での音楽生活。"), guides_index(L, u)),
         ("stories", L("指南", "ガイド"), "Stories", L("合格经验谈与升学指南｜知日音乐", "合格体験記と進学ガイド｜知日音楽"),
          L(f"知日音乐学生的合格经验谈，以及 {len(GUIDES)} 篇日本音乐留学指南：音乐制作、爵士、音乐教育、音乐治疗、艺术管理等专业怎么选，可以报哪些大学，入试考什么，面试怎么准备。", f"知日音楽の受講生による合格体験記と、日本の音大留学ガイド{len(GUIDES)}本。音楽制作、ジャズ、音楽教育、音楽療法、アートマネジメントなどの専攻選び、受験できる大学、入試の内容、面接の準備について。"), stories_index(L, u)),
     ]

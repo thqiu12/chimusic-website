@@ -125,6 +125,18 @@ INDEXNOW_KEY = "915a64b77bc140de116c89d8033b1e50"  # IndexNow 密钥，本来就
 JS_V = hashlib.md5((ROOT / "static/site.js").read_bytes()).hexdigest()[:8]
 
 
+def meta_desc(desc, limit=120):
+    """搜索摘要用的描述：超过 limit 字时按句子截短（页面上的导语仍然显示全文）。"""
+    if len(desc) <= limit:
+        return desc
+    out = ""
+    for s in re.findall(r"[^。]+。?", desc):
+        if out and len(out) + len(s) > limit:
+            break
+        out += s
+    return out
+
+
 def render(lang, slug, nav, en, title, desc, body, css_v):
     L, u = make_helpers(lang)
     code = LANGS[lang][1]
@@ -180,6 +192,10 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
             {"@type": "ListItem", "position": 2, "name": title.split("｜")[0]}]})
+    if slug == "guide":
+        lds.append({"@context": "https://schema.org", "@type": "ItemList", "name": title.split("｜")[0], "numberOfItems": len(stories.GUIDES), "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": L(*g["title"]), **({"url": SITE_URL + url_for(lang, "guide/" + g["slug"])} if SITE_URL else {})}
+            for i, g in enumerate(sorted(stories.GUIDES, key=lambda g: g["date"], reverse=True), 1)]})
     if slug == "faq":
         lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": L(qz, qj), "acceptedAnswer": {"@type": "Answer", "text": L(az, aj)}}
@@ -193,10 +209,13 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         if SITE_URL:
             art["mainEntityOfPage"] = SITE_URL + url_for(lang, slug)
             ph = st.get("photos")
-            art["image"] = [f"{SITE_URL}{PREFIX}/static/img/{f}.webp" for f, *_ in ph] if ph else f"{SITE_URL}{PREFIX}/static/img/og-3.jpg"
+            gp = pages.GUIDE_PHOTOS.get(st["slug"]) if slug.startswith("guide/") else None
+            art["image"] = ([f"{SITE_URL}{PREFIX}/static/img/{f}.webp" for f, *_ in ph] if ph
+                            else f"{SITE_URL}{PREFIX}/static/img/{gp[0]}.webp" if gp else f"{SITE_URL}{PREFIX}/static/img/og-3.jpg")
             lds.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": L("首页", "ホーム"), "item": SITE_URL + url_for(lang, "")},
-                {"@type": "ListItem", "position": 2, "name": L("经验谈与指南", "体験記とガイド"), "item": SITE_URL + url_for(lang, "stories")},
+                {"@type": "ListItem", "position": 2, "item": SITE_URL + url_for(lang, "guide" if slug.startswith("guide/") else "stories"),
+                 "name": L("升学指南", "進学ガイド") if slug.startswith("guide/") else L("经验谈与指南", "体験記とガイド")},
                 {"@type": "ListItem", "position": 3, "name": L(*st["title"])}]})
         lds.append(art)
     # 分享图：经验谈用学生本人的照片（<第一张照片去掉序号>-og.jpg），其余页面用通用图
@@ -228,8 +247,9 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
         cat_no = f'<p class="cat" aria-hidden="true">CHI-{cat:03d}</p>' if cat else ""
         bc = ""
         if slug.startswith(("stories/", "guide/")):
+            up, upn = ("guide", L("升学指南", "進学ガイド")) if slug.startswith("guide/") else ("stories", L("经验谈与指南", "体験記とガイド"))
             bc = (f'<nav class="bc" aria-label="{L("当前位置", "パンくずリスト")}"><a href="{u("")}">{L("首页", "ホーム")}</a><span aria-hidden="true">/</span>'
-                  f'<a href="{u("stories")}">{L("经验谈与指南", "体験記とガイド")}</a></nav>')
+                  f'<a href="{u(up)}">{upn}</a></nav>')
         top = f'''{header(L, u, lang, slug, nav, True)}
 <div class="ph{ph_cls}"><div class="wrap">{bc}{cat_no}<p class="d" lang="en">{en}</p><h1>{h1}</h1><p>{desc}</p></div></div>'''
 
@@ -240,12 +260,12 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="description" content="{desc}">
+<meta name="description" content="{meta_desc(desc)}">
 <meta name="theme-color" content="#0b0b0b">
 <meta property="og:type" content="{"article" if slug.startswith(("stories/", "guide/")) else "website"}">
 <meta property="og:site_name" content="{L("知日音乐 CHIMUSIC", "知日音楽 CHIMUSIC")}">
 <meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
+<meta property="og:description" content="{meta_desc(desc)}">
 <meta property="og:locale" content="{code.replace("-", "_")}">
 {head_extra}<link rel="preload" href="{PREFIX}/static/fonts/archivo-cond-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{PREFIX}/static/site.css?v={css_v}">
