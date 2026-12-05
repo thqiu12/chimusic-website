@@ -197,8 +197,14 @@ def meters(L):
 
 def releases(L, u, skip=None):
     # 每篇经验谈按收录顺序给一个固定的厂牌编号（CHI-001…），跳过当前这篇时编号不变
+    # 封面中间放学生本人的照片（经验谈的第一张）
+    def pic(s):
+        f, az, aj = s["photos"][0]
+        rd = s.get("photos_round")
+        w, h = (320, 320) if rd else (480, 320)
+        return f'<img class="cp{" rd" if rd else ""}" src="{u("static/img/" + f + "-480.webp", raw=True)}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{L(az, aj)}">'
     return '<div class="rel">' + "".join(
-        f'<a href="{u("stories/" + s["slug"])}"><span class="cv c{(i - 1) % 4 + 1}"><small><span>{L(*s["tag"])}</span><i aria-hidden="true">CHI-{i:03d}</i></small><b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
+        f'<a href="{u("stories/" + s["slug"])}"><span class="cv c{(i - 1) % 4 + 1}"><small><span>{L(*s["tag"])}</span><i aria-hidden="true">CHI-{i:03d}</i></small>{pic(s)}<b>{L(*s["title"])}</b></span><span>{L(*s["schools"])}</span></a>'
         for i, s in enumerate(STORIES, 1) if s["slug"] != skip) + "</div>"
 
 
@@ -207,6 +213,16 @@ SRC = {
     "xhs": ("整理自知日音乐小红书官方号「知日音乐-日本音乐留学」发布的笔记。", "知日音楽の小紅書（RED）公式アカウント掲載の投稿をもとに構成しました。"),
     "both": ("整理自知日音乐公众号和小红书官方号发布的内容。", "知日音楽のWeChat公式アカウントと小紅書（RED）公式アカウントの掲載内容をもとに構成しました。"),
 }
+
+
+# 每篇经验谈底部列的相关指南（按内容挑的：同专业、同类考生、文中讲到的考试环节）
+STORY_GUIDES = {
+    "tokyo-ondai-music-production": ["music-production-three-directions", "career-changers", "interview"],
+    "three-schools-composition": ["schools-by-type", "entrance-exam-subjects", "interview"],
+    "senzoku-media-arts": ["new-majors-without-performance-exam", "interview", "application-steps"],
+    "tokyo-ondai-composition-master": ["entrance-exam-subjects", "application-steps", "schools-by-type"],
+}
+assert set(STORY_GUIDES) <= {s["slug"] for s in STORIES} and {g for gs in STORY_GUIDES.values() for g in gs} <= {g["slug"] for g in GUIDES}
 
 
 def story(L, u, s):
@@ -231,6 +247,12 @@ def story(L, u, s):
         toc = (f'<nav class="toc" aria-label="{L("本文目录", "目次")}"><p class="k">{L("TRACKLIST｜目录", "TRACKLIST｜目次")}</p><ol>' + "".join(
             f'<li><a href="#s{i}">{L(*h)}</a></li>' for i, (h, _) in enumerate(s["body"], 1)) + "</ol></nav>")
     more_guides = ""
+    if s["slug"] in STORY_GUIDES:  # 经验谈内页底部列和这篇有关的指南
+        more_guides = f'''<section class="sec bd"><div class="wrap">
+{_sh(L, "Guide", "相关的升学指南", "関連する進学ガイド", f'<a class="more" href="{u("stories")}">{L("全部 →", "すべて見る →")}</a>')}
+{guide_list(L, u, only=STORY_GUIDES[s["slug"]])}
+</div></section>
+'''
     if any(g is s for g in GUIDES):  # 指南内页底部先列其他指南，方便接着读
         more_guides = f'''<section class="sec bd"><div class="wrap">
 {_sh(L, "Guide", "其他升学指南", "ほかの進学ガイド", f'<a class="more" href="{u("stories")}">{L("全部 →", "すべて見る →")}</a>')}
@@ -461,6 +483,24 @@ def majors_links(L, u):
                    for zh, ja, dz, dj, slug in MAJOR_LINKS)
 
 
+def course_photos(L, u):
+    """课程页的三张上课照片：一对一指导、出愿材料讲座、练琴。都是站内已有的照片。"""
+    items = [
+        ("st-mp-3", None, 900, 600, "老师和学生一起看谱", "講師と受講生が一緒に譜面を確認している", "ONE ON ONE｜一对一指导", "ONE ON ONE｜個人指導"),
+        ("ev-docs-1", "ev-docs-1-600", 1200, 800, "出愿材料讲座：老师在教室前面讲解，学生在听", "出願書類の講座：教室で講師の説明を聞く受講生", "WORKSHOP｜出愿材料讲座", "WORKSHOP｜出願書類の講座"),
+        ("piano", "piano-800", 1280, 853, "学生在 YAMAHA 钢琴上练习", "YAMAHAのピアノで練習する受講生", "PRACTICE｜练琴", "PRACTICE｜ピアノ練習"),
+    ]
+    out = ""
+    for f, small, w, h, az, aj, cz, cj in items:
+        srcset = ""
+        if small:
+            sw = int(small.rsplit("-", 1)[1])
+            srcset = f' srcset="{u("static/img/" + small + ".webp", raw=True)} {sw}w, {u("static/img/" + f + ".webp", raw=True)} {w}w" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 34vw"'
+        out += (f'<figure><img src="{u("static/img/" + f + ".webp", raw=True)}"{srcset} width="{w}" height="{h}" loading="lazy" decoding="async" alt="{L(az, aj)}">'
+                f'<figcaption aria-hidden="true">{L(cz, cj)}</figcaption></figure>')
+    return out
+
+
 def course(L, u):
     def mod(t, d):
         return f"<dt>{t}</dt><dd>{d}</dd>"
@@ -482,7 +522,8 @@ def course(L, u):
 <div class="cards">
 <div class="card"><p class="k">UNDERGRADUATE</p><h3>{L("学部课程", "学部コース")}</h3><dl>{ug}</dl></div>
 <div class="card"><p class="k">GRADUATE</p><h3>{L("大学院课程", "大学院コース")}</h3><dl>{gr}</dl></div>
-</div></div></section>
+</div></div>
+<div class="photos" style="margin-top:56px">{course_photos(L, u)}</div></section>
 
 <section class="sec tight"><div class="wrap">
 {_sh(L, "Session", "备考流程", "受験準備の流れ")}
@@ -941,6 +982,7 @@ def contact(L, u):
 {_sh(L, "Access", "到校咨询", "来校でのご相談")}
 <div class="cards">
 <div class="card"><address class="addr"><b>{L("知日音乐 东京本部（综合 2 号馆）", "知日音楽 東京本部（総合2号館）")}</b>〒169-0075 東京都新宿区高田馬場2丁目13-12 進和ビル 1F / 2F / 3F<br>{L("JR 高田马场站 早稻田口 步行 5 分钟", "JR高田馬場駅 早稲田口 徒歩5分")}</address>{gmap(L, "東京都新宿区高田馬場2丁目13-12")}</div>
+<figure class="acc"><img src="{u("static/img/window.webp", raw=True)}" srcset="{u("static/img/window-800.webp", raw=True)} 800w, {u("static/img/window.webp", raw=True)} 1280w" sizes="(max-width:700px) 100vw, 50vw" width="1280" height="960" loading="lazy" decoding="async" alt="{L("从 1F 室内看出去的玻璃窗，窗上有 CHIMUSIC 知日音乐的圆形标志", "1Fの室内から見たガラス窓。CHIMUSIC 知日音楽の円形ロゴが入っている")}"><figcaption>{L("1F 临街的玻璃窗上有 CHIMUSIC 的圆形标志，到了认这个。", "1Fの通りに面したガラス窓にCHIMUSICの円形ロゴがあります。")}</figcaption></figure>
 </div></div></section>'''
 
 

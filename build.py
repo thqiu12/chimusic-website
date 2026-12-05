@@ -199,9 +199,11 @@ def render(lang, slug, nav, en, title, desc, body, css_v):
                 {"@type": "ListItem", "position": 2, "name": L("经验谈与指南", "体験記とガイド"), "item": SITE_URL + url_for(lang, "stories")},
                 {"@type": "ListItem", "position": 3, "name": L(*st["title"])}]})
         lds.append(art)
+    # 分享图：经验谈用学生本人的照片（<第一张照片去掉序号>-og.jpg），其余页面用通用图
+    og_img = st["photos"][0][0].rsplit("-", 1)[0] + "-og.jpg" if st and st.get("photos") else "og-3.jpg"
     if SITE_URL:
         head_extra += (f'<meta property="og:url" content="{SITE_URL}{url_for(lang, slug)}">\n'
-                       f'<meta property="og:image" content="{SITE_URL}{PREFIX}/static/img/og-3.jpg">\n'
+                       f'<meta property="og:image" content="{SITE_URL}{PREFIX}/static/img/{og_img}">\n'
                        '<meta name="twitter:card" content="summary_large_image">\n')
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
 
@@ -367,6 +369,11 @@ def main():
     for s in stories.STORIES:
         if not s.get("photos"):
             errors.append(f"经验谈 {s['slug']} 没有照片：在 photos 里放 1 到 3 张学生本人的照片")
+        if s.get("photos"):  # 卡片缩略图和分享图
+            f0 = s["photos"][0][0]
+            for extra in (f0 + "-480.webp", f0.rsplit("-", 1)[0] + "-og.jpg"):
+                if not os.path.exists(os.path.join(ROOT, "static", "img", extra)):
+                    errors.append(f"经验谈 {s['slug']} 缺 static/img/{extra}（卡片缩略图 480 宽 webp、分享图 1200×630 jpg）")
         for f, *_ in s.get("photos", []):
             if not (ROOT / "static/img" / (f + ".webp")).exists():
                 errors.append(f"经验谈 {s['slug']} 的照片文件不存在：{f}.webp")
