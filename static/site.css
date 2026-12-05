@@ -303,10 +303,10 @@ ul,ol{list-style:none}
 .lead .opt p:first-of-type{margin-top:6px}
 /* r15：指南分组、面包屑、师资着色 */
 .gt+.gt{margin-top:56px}
-.gt h3{display:flex;align-items:baseline;gap:14px;font-size:20px;font-weight:900;margin-bottom:14px}
-.gt h3 .d{font-size:clamp(30px,4vw,48px);color:var(--teal)}
-.gt:nth-of-type(2) h3 .d{color:var(--or)}.gt:nth-of-type(3) h3 .d{color:var(--ye)}
-.gt h3 i{margin-left:auto;font-style:normal;font-family:var(--disp);font-size:24px;color:var(--mu)}
+.gt h3,.gt h2{display:flex;align-items:baseline;gap:14px;font-size:20px;font-weight:900;margin-bottom:14px}
+.gt h3 .d,.gt h2 .d{font-size:clamp(30px,4vw,48px);color:var(--teal)}
+.gt:nth-of-type(2) :is(h2,h3) .d{color:var(--or)}.gt:nth-of-type(3) :is(h2,h3) .d{color:var(--ye)}
+.gt h3 i,.gt h2 i{margin-left:auto;font-style:normal;font-family:var(--disp);font-size:24px;color:var(--mu)}
 .bc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;font-weight:700;margin-bottom:18px}
 .bc a{padding:8px 0;text-decoration:underline;text-underline-offset:4px}
 .ph:not(.cv) .bc{color:var(--mu)}
@@ -317,7 +317,7 @@ ul,ol{list-style:none}
 .tgrid li,.tleg li{--tc:var(--or)}.tgrid .b,.tleg .b{--tc:var(--teal)}.tgrid .c,.tleg .c{--tc:var(--ye)}.tgrid .d,.tleg .d{--tc:var(--tx)}
 .tgrid li{border-top:3px solid var(--tc)}
 .tgrid li small{color:var(--tc)}
-@media (max-width:760px){.gt h3{flex-wrap:wrap;gap:4px 12px}}
+@media (max-width:760px){.gt h3,.gt h2{flex-wrap:wrap;gap:4px 12px}}
 /* r14：常见问题分组、咨询三步 */
 .faq2{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px 64px;align-items:start}
 .fidx{position:sticky;top:24px;border-top:3px solid var(--tx)}
@@ -484,3 +484,5 @@ ul,ol{list-style:none}
 .acc{margin:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;min-height:240px}
 .acc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .acc figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(11,11,11,.82);color:var(--tx);font-size:14px;padding:10px 16px}
+/* r30 指南配图的图注里的链接 */
+.sph figcaption a{color:var(--tx);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
