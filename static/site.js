@@ -41,13 +41,24 @@ function trail() {
 (function () {
   var form = document.querySelector("form.lead");
   if (!form) return;
-  var started = Date.now();
+  var ms = function () { return window.performance && performance.now ? performance.now() : Date.now(); };
+  var started = Date.now(), m0 = ms();
   var status = form.querySelector(".status");
   var button = form.querySelector("button[type=submit]");
   function say(key, bad) {
     status.textContent = status.dataset[key] || "";
     status.className = "status" + (bad ? " bad" : "");
   }
+  /* 一次性凭证：开始填时向 CRM 领一张，提交时带上；CRM 靠它区分真表单和脚本灌进来的假咨询，没带的要人工核实、不自动分配。
+     领不到也照样提交。超过 6 小时或用过就重新领，最多等 4 秒（和 www.chinichi.com 的 lead.js 同一套） */
+  var tk = null, tkAt = 0;
+  function ticket() {
+    if (tk && ms() - tkAt < 216e5) return tk;
+    tkAt = ms();
+    var got = fetch(form.dataset.endpoint + "/ticket").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.t || ""; }).catch(function () { return ""; });
+    return (tk = Promise.race([got, new Promise(function (ok) { setTimeout(function () { ok(""); }, 4000); })]).then(function (t) { if (!t) tk = null; return t; }));
+  }
+  form.addEventListener("focusin", function () { ticket(); });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = form.elements;
@@ -61,11 +72,15 @@ function trail() {
     var body = {
       site: form.dataset.site, lang: form.dataset.lang, page: trail(),
       name: name, wechat: wechat, phone: phone, interest: f.interest.value, location: f.location.value,
-      message: message, role: role, consent: true, hp: f.hp.value, ts: started
+      message: message, role: role, consent: true, hp: f.hp.value,
+      ts: ms() - m0 < 2000 ? started : undefined  /* CRM 用自己的时钟减 ts，不到 2 秒当机器人悄悄丢掉；访客电脑时钟快几分钟也会中招，所以满 2 秒就不带 */
     };
     button.disabled = true;
     say("sending");
-    fetch(form.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    ticket().then(function (t) {
+      tk = null; if (t) body.ticket = t;
+      return fetch(form.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    })
       .then(function (r) {
         return r.text().then(function (t) {
           var d = {};
