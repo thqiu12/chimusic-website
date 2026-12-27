@@ -37,6 +37,20 @@ function trail() {
   return t.slice(0, 200);
 }
 
+/* 匿名计数 → CRM（和 www.chinichi.com 主站同一套）：点电话、咨询表单看到 / 开始填 / 填好哪一项 / 提交。
+   只记动作和页面，不记填写内容和访客信息；只在正式站记，确认用网址和本机不记。 */
+function cmEv(kind, target) {
+  if (location.hostname !== "www.chinichi.com") return;
+  try {
+    fetch("https://chinichi-os.com/api/public/web-event", { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ site: "chimusic", kind: kind, target: target || undefined, path: location.pathname }) }).catch(function () {});
+  } catch (x) {}
+}
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (a) cmEv("tel", a.getAttribute("href").slice(4));
+});
+
 /* 咨询表单：提交到 CRM。只有接口明确返回成功才显示「已收到」。 */
 (function () {
   var form = document.querySelector("form.lead");
@@ -58,15 +72,42 @@ function trail() {
     var got = fetch(form.dataset.endpoint + "/ticket").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.t || ""; }).catch(function () { return ""; });
     return (tk = Promise.race([got, new Promise(function (ok) { setTimeout(function () { ok(""); }, 4000); })]).then(function (t) { if (!t) tk = null; return t; }));
   }
-  form.addEventListener("focusin", function () { ticket(); });
+  /* 看到表单：访客动过手（手指、滚轮、键盘、点击；爬虫的脚本滚动不算）之后，表单露出两成并停留满 1 秒 */
+  var acts = ["wheel", "pointerdown", "touchstart", "keydown"];
+  function acted(e) {
+    if (!e.isTrusted || navigator.webdriver) return;
+    acts.forEach(function (t) { window.removeEventListener(t, acted, true); });
+    if (!window.IntersectionObserver) return;
+    var tm, io = new IntersectionObserver(function (es) {
+      clearTimeout(tm);
+      if (es[es.length - 1].isIntersecting) tm = setTimeout(function () { io.disconnect(); cmEv("form_view"); }, 1000);
+    }, { threshold: 0.2 });
+    io.observe(form);
+  }
+  acts.forEach(function (t) { window.addEventListener(t, acted, { capture: true, passive: true }); });
+  var begun = false, FF = ["role", "name", "wechat", "phone", "consent"], sent = {};
+  form.addEventListener("focusin", function () { ticket(); if (!begun) { begun = true; cmEv("form_start"); } });
+  /* 填好了哪一项：每项记一次，只记项名 */
+  form.addEventListener("change", function (e) {
+    if (!e.isTrusted || FF.indexOf(e.target.name) < 0) return;
+    FF.forEach(function (n) {
+      var el = form.elements[n];
+      if (sent[n] || !(n === "consent" ? el.checked : String(el.value || "").trim())) return;
+      sent[n] = 1; cmEv("form_field", n);
+    });
+  });
+  var bad = {};
+  function stop(key, n, el) { say(key, true); el.focus(); if (!bad[n]) { bad[n] = 1; cmEv("form_invalid", n); } }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = form.elements;
-    var name = f.name.value.trim(), wechat = f.wechat.value.trim(), phone = f.phone.value.trim();
-    if (!f.role.value) { say("needRole", true); form.querySelector("input[name=role]").focus(); return; }
-    if (!name) { say("needName", true); f.name.focus(); return; }
-    if (!wechat) { say("needContact", true); f.wechat.focus(); return; }
-    if (!f.consent.checked) { say("needConsent", true); f.consent.focus(); return; }
+    var name = f.name.value.trim(), wechat = f.wechat.value.normalize("NFKC").replace(/\s+/g, ""), phone = f.phone.value.trim();
+    if (!f.role.value) return stop("needRole", "role", form.querySelector("input[name=role]"));
+    if (!name) return stop("needName", "name", f.name);
+    if (!wechat) return stop("needContact", "wechat", f.wechat);
+    /* 常有人填昵称，老师搜不到 */
+    if (!/^[A-Za-z0-9_\-+.@]{5,40}$/.test(wechat)) return stop("needWechatId", "wechat", f.wechat);
+    if (!f.consent.checked) return stop("needConsent", "consent", f.consent);
     /* 填写人（student / parent）单独发给 CRM，那边有专门一栏 */
     var role = f.role.value || "", message = f.message.value.trim();
     var body = {
@@ -92,6 +133,7 @@ function trail() {
       })
       .then(function (d) {
         if (!d || d.ok !== true) throw {};
+        cmEv("form_submit");
         var done = document.createElement("p");
         done.className = "status done";
         done.setAttribute("role", "status");
@@ -103,6 +145,7 @@ function trail() {
       .catch(function (err) {
         button.disabled = false;
         say("fail", true);
+        cmEv("form_error", err && err.status ? String(err.status) : "net");
         if (err && err.say) status.textContent = err.say;
       });
   });
